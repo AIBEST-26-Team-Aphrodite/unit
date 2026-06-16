@@ -2,10 +2,10 @@ package handler
 
 import (
 	"database/sql"
-	"encoding/json"
 	"log/slog"
 	"net/http"
 
+	"github.com/gin-gonic/gin"
 	goredis "github.com/redis/go-redis/v9"
 )
 
@@ -24,17 +24,17 @@ type healthResponse struct {
 	Redis    string `json:"redis"`
 }
 
-func (h *HealthHandler) Health(w http.ResponseWriter, r *http.Request) {
+func (h *HealthHandler) Health(c *gin.Context) {
 	resp := healthResponse{Status: "ok", Database: "ok", Redis: "ok"}
 	statusCode := http.StatusOK
 
-	if err := h.DB.PingContext(r.Context()); err != nil {
+	if err := h.DB.PingContext(c.Request.Context()); err != nil {
 		resp.Database = "unavailable"
 		statusCode = http.StatusServiceUnavailable
 		slog.Warn("database health check failed", "error", err)
 	}
 
-	if err := h.RDB.Ping(r.Context()).Err(); err != nil {
+	if err := h.RDB.Ping(c.Request.Context()).Err(); err != nil {
 		resp.Redis = "unavailable"
 		statusCode = http.StatusServiceUnavailable
 		slog.Warn("redis health check failed", "error", err)
@@ -44,35 +44,27 @@ func (h *HealthHandler) Health(w http.ResponseWriter, r *http.Request) {
 		resp.Status = "degraded"
 	}
 
-	writeJSON(w, statusCode, resp)
+	c.JSON(statusCode, resp)
 }
 
-func (h *HealthHandler) Ready(w http.ResponseWriter, r *http.Request) {
+func (h *HealthHandler) Ready(c *gin.Context) {
 	resp := healthResponse{Status: "ok", Database: "ok", Redis: "ok"}
 
-	if err := h.DB.PingContext(r.Context()); err != nil {
+	if err := h.DB.PingContext(c.Request.Context()); err != nil {
 		resp.Database = "unavailable"
 		resp.Status = "unavailable"
 		slog.Warn("readiness check: database failed", "error", err)
-		writeJSON(w, http.StatusServiceUnavailable, resp)
+		c.JSON(http.StatusServiceUnavailable, resp)
 		return
 	}
 
-	if err := h.RDB.Ping(r.Context()).Err(); err != nil {
+	if err := h.RDB.Ping(c.Request.Context()).Err(); err != nil {
 		resp.Redis = "unavailable"
 		resp.Status = "unavailable"
 		slog.Warn("readiness check: redis failed", "error", err)
-		writeJSON(w, http.StatusServiceUnavailable, resp)
+		c.JSON(http.StatusServiceUnavailable, resp)
 		return
 	}
 
-	writeJSON(w, http.StatusOK, resp)
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(v); err != nil {
-		slog.Error("failed to encode json response", "error", err)
-	}
+	c.JSON(http.StatusOK, resp)
 }
