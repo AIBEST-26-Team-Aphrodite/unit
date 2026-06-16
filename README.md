@@ -17,7 +17,7 @@ migrations/          — SQL migration files
 
 ## Prerequisites
 
-- Go 1.22+
+- Go 1.24+
 - Docker & Docker Compose
 
 ## Quick Start
