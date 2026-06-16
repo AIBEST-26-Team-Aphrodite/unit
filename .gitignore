@@ -36,3 +36,6 @@ vendor/
 
 # Build output
 /tmp/
+.devenv
+.direnv
+.pre-commit-config.yaml
