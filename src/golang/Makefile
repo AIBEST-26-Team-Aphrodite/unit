@@ -1,4 +1,6 @@
-.PHONY: run build docker-up docker-down migrate test lint tidy
+.PHONY: all run build docker-up docker-down migrate test lint tidy deps clean
+
+all: build
 
 # run the server locally (requires postgres + redis running)
 run:
