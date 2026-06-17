@@ -38,8 +38,7 @@
         default = devenv.lib.mkShell {
           inherit inputs pkgs;
           modules = [
-            ./nixModules/devshell.nix
-            ./nixModules/git-hooks.nix
+            ./nixModules
           ];
         };
       });
