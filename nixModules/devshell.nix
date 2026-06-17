@@ -2,6 +2,7 @@
   packages = with pkgs; [
     curl
     pkg-config
+    secretspec
   ];
 
   languages.rust = {
