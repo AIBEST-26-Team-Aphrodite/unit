@@ -1,0 +1,15 @@
+[package]
+name = "auth"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+unit_init = { workspace = true }
+envconfig = { workspace = true }
+sqlx = { workspace = true }
+thiserror = { workspace = true }
+exn = { workspace = true }
+rdkafka = { workspace = true }
+tokio = { workspace = true }
+log = { workspace = true }
+fern  = { workspace = true }
