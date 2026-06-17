@@ -1,5 +1,8 @@
-{...}: {
-  # packages = with pkgs; [];
+{pkgs, ...}: {
+  packages = with pkgs; [
+    curl
+    pkg-config
+  ];
 
   languages.rust = {
     enable = true;

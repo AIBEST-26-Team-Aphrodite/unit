@@ -1,0 +1,17 @@
+[package]
+name = "unit_init"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+sqlx = { workspace = true }
+thiserror = { workspace = true }
+exn = { workspace = true }
+rdkafka = { workspace = true }
+tokio = { workspace = true }
+log = { workspace = true }
+fern  = { workspace = true }
+log_json_serializer = { workspace = true }
+kafka_writer_rs = { workspace = true }
+envconfig = { workspace = true }
+dotenv = { workspace = true }
