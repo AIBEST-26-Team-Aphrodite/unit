@@ -13,3 +13,5 @@ rdkafka = { workspace = true }
 tokio = { workspace = true }
 log = { workspace = true }
 fern  = { workspace = true }
+axum = { workspace = true }
+tower-http = { workspace = true }
