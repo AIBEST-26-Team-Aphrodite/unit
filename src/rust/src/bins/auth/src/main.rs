@@ -1,11 +1,51 @@
+use std::{
+    net::{IpAddr, SocketAddr},
+    ops::Deref,
+};
+
+use axum::Router;
 use envconfig::Envconfig;
 use rdkafka::producer::FutureProducer;
+use sqlx::{Pool, Postgres};
+use tower_http::cors::{Any, CorsLayer};
 use unit_init::{init_kafka_producer, init_logger, init_postgres, load_env_vars};
+
+use crate::endpoints::endpoints;
+
+pub struct AppStateInner {
+    pub db_pool: Pool<Postgres>,
+    pub kafka_producer: Option<FutureProducer>,
+}
+
+#[derive(Clone)]
+pub struct AppState(&'static AppStateInner);
+impl Deref for AppState {
+    type Target = AppStateInner;
+
+    fn deref(&self) -> &Self::Target {
+        self.0
+    }
+}
+impl AppState {
+    pub fn new(inner: AppStateInner) -> Self {
+        let inner = Box::leak(Box::new(inner));
+        Self(inner)
+    }
+}
+
+mod endpoints;
 
 #[derive(Envconfig)]
 pub struct EnvVars {
     #[envconfig(from = "RUST_LOG", default = "info")]
     pub rust_log: String,
+
+    #[envconfig(from = "UNIT_AUTH_PORT", default = "6565")]
+    pub auth_port: u16,
+    #[envconfig(from = "UNIT_AUTH_BIND_ADDRESS", default = "0.0.0.0")]
+    pub auth_bind_address: IpAddr,
+    #[envconfig(from = "UNIT_AUTH_DNS", default = "unit_auth")]
+    pub auth_dns: String,
 
     // kafka
     #[envconfig(from = "KAFKA_PORT", default = "19092")]
@@ -36,7 +76,7 @@ pub struct EnvVars {
 async fn main() {
     let env: &'static EnvVars = load_env_vars();
 
-    let producer: Option<FutureProducer> = match env.kafka_dns.as_ref() {
+    let kafka_producer: Option<FutureProducer> = match env.kafka_dns.as_ref() {
         Some(dns) => {
             let p = init_kafka_producer(dns, env.kafka_port, env.kafka_message_timeout_ms)
                 .await
@@ -48,11 +88,11 @@ async fn main() {
 
     init_logger(
         env.kafka_harvester_logs_topic.to_owned(),
-        producer.to_owned(),
+        kafka_producer.to_owned(),
     )
     .await;
 
-    let _db_pool = init_postgres(
+    let db_pool = init_postgres(
         &env.postgres_user,
         &env.postgres_password,
         &env.db_dns,
@@ -62,5 +102,23 @@ async fn main() {
     )
     .await;
 
-    log::info!("we are so kafka");
+    let state = AppState::new(AppStateInner {
+        db_pool,
+        kafka_producer,
+    });
+
+    let listener = {
+        let addr = SocketAddr::new(env.auth_bind_address, env.auth_port);
+        tokio::net::TcpListener::bind(addr).await.unwrap()
+    };
+    let cors = CorsLayer::new()
+        .allow_origin(Any)
+        .allow_methods(Any)
+        .allow_headers(Any);
+    let router = Router::new()
+        .merge(endpoints(&state))
+        .with_state(state)
+        .layer(cors);
+    log::info!("Binding and listening on {listener:?}");
+    axum::serve(listener, router).await.unwrap();
 }
