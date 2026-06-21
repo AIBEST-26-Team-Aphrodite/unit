@@ -9,6 +9,8 @@
     secretspec
     zlib
     cyrus_sasl
+
+    sqlx-cli
   ];
 
   env = {
