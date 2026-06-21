@@ -14,6 +14,7 @@ pub fn sign_jwt(private_key_pem: &[u8], claims: JWTClaims) -> Result<String, Sig
     let header = Header::new(Algorithm::RS256);
     let encoding_key =
         EncodingKey::from_rsa_pem(private_key_pem).or_raise(|| SignError::InvalidPrivateKey)?;
+
     exn::Ok(encode(&header, &claims, &encoding_key).or_raise(|| SignError::Sign)?)
 }
 
@@ -35,5 +36,5 @@ pub fn verify_jwt(public_key_pem: &[u8], token: &str) -> Result<JWTClaims, Verif
     let token_data =
         decode::<JWTClaims>(token, &decoding_key, &validation).or_raise(|| VerifyError::Decode)?;
 
-    Ok(token_data.claims)
+    exn::Ok(token_data.claims)
 }
