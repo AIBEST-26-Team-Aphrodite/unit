@@ -3,18 +3,24 @@ use std::{
     ops::Deref,
 };
 
+use argon2::Argon2;
 use axum::Router;
 use envconfig::Envconfig;
 use rdkafka::producer::FutureProducer;
 use sqlx::{Pool, Postgres};
 use tower_http::cors::{Any, CorsLayer};
+use unit_auth::{KeyPair, generate_rsa_key_pair::generate_rsa_key_pair};
 use unit_init::{init_kafka_producer, init_logger, init_postgres, load_env_vars};
 
 use crate::endpoints::endpoints;
 
+pub mod api_docs;
+
 pub struct AppStateInner {
     pub db_pool: Pool<Postgres>,
     pub kafka_producer: Option<FutureProducer>,
+    pub rsa_key_pair: KeyPair,
+    pub argon2: Argon2<'static>,
 }
 
 #[derive(Clone)]
@@ -102,9 +108,13 @@ async fn main() {
     )
     .await;
 
+    let rsa_key_pair = generate_rsa_key_pair().expect("failed to generate rsa key pair in init");
+    let argon2 = Argon2::default();
     let state = AppState::new(AppStateInner {
         db_pool,
         kafka_producer,
+        rsa_key_pair,
+        argon2,
     });
 
     let listener = {
