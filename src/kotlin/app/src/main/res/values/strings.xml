@@ -1,4 +1,10 @@
 <resources>
     <string name="app_name">Aphrodite</string>
     <string name="click_me">Click me!</string>
+    <string name="notifications_are_disabled_you_might_miss_updates">Notifications are disabled - you might miss important updates!</string>
+    <string name="go_to_settings">Go to settings</string>
+    <string name="notification_channel_name">Updates</string>
+    <string name="notification_channel_description">General application state updates</string>
+    <string name="home">Home</string>
+    <string name="network">Network</string>
 </resources>
