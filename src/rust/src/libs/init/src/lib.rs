@@ -16,7 +16,7 @@ pub async fn init_postgres(
     max_conn_pool: u32,
 ) -> Pool<Postgres> {
     let db_url: String = format!("postgres://{}:{}@{}:{}/{}", user, pass, dns, port, db);
-    println!("creating a connection with db: {}", db);
+    log::info!("creating a connection with db: {}", db);
     // log::debug!("postgres connection url: {db_url}");
 
     let pool = loop {
@@ -29,7 +29,7 @@ pub async fn init_postgres(
                 break e;
             }
             Err(err) => {
-                eprintln!("failed to connect to postres: {err}, retrying in a few secs");
+                log::error!("failed to connect to postres: {err}, retrying in a few secs");
                 sleep(Duration::from_secs(30)).await;
                 continue;
             }

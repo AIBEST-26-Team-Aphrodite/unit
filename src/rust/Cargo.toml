@@ -4,7 +4,10 @@ members = ["src/libs/*", "src/bins/*"]
 
 [workspace.dependencies]
 unit_init = { path = "src/libs/init" }
-
+unit_auth = { path = "src/libs/auth" }
+unit_http_error = { path = "src/libs/http_error" }
+unit_crud = { path = "src/libs/crud" }
+ 
 # async and parr
 tokio = { version = "1.48", features = ["full"] }
 futures = "0.3.31"
@@ -21,6 +24,8 @@ utoipa = { version = "5.4.0", features = ["chrono", "uuid", "url"] }
 utoipa-swagger-ui = { version = "9.0.0", features = ["axum", "vendored"] }
 
 # types
+arc-swap = { version = "1.9.1", features = ["serde"] }
+email_address = { version = "0.2.9", features = ["serde"] }
 dashmap = { version = "6.1.0", features = ["serde"] }
 chrono = { version = "0.4.42", features = ["serde"] }
 uuid = { version = "1.18.1", features = ["v4", "serde"] }
@@ -47,7 +52,7 @@ tower-http = { version = "0.6.7", features = ["cors", "trace"] }
 
 # Storage
 rdkafka = { version = "0.39.0", features = ["cmake-build", "ssl-vendored"] }
-sqlx = { version = "0.8", features = [
+sqlx = { version = "0.9", features = [
     "runtime-tokio",
     "postgres",
     "sqlite",
@@ -59,3 +64,8 @@ sqlx = { version = "0.8", features = [
 envconfig = "0.11.0"
 dotenv = "0.15"
 
+# crypto
+openssl = { version = "0.10.81" }
+argon2 = { version = "0.6.0-rc.8", features = ["zeroize", "rand_core"] }
+zeroize = { version = "1.9.0", features = ["derive", "serde"] }
+rand = "0.9.4"
