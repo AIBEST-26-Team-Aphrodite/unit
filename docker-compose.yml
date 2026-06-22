@@ -1,26 +1,24 @@
 services:
   postgres:
-    image: postgres:18.4
-    env_file:
-      - .env.dev
+    image: postgres:18.4-alpine
+    env_file: ".env.dev"
+    container_name: pgdb
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql
+      - pg_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   kafka:
     image: apache/kafka:4.3.0
-    env_file:
-      - .env.dev
-    container_name: kafka
+    env_file: ".env.dev"
     hostname: kafka
     ports:
-      - "${KAFKA_PORT:-9092}:9092"   
+      - "${KAFKA_PORT:-9092}:9092"
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -33,24 +31,23 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_LOG_RETENTION_HOURS: 168
-      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
     volumes:
       - kafka_data:/var/lib/kafka/data
-  
+
   dragonfly:
-    image: 'docker.dragonflydb.io/dragonflydb/dragonfly'
-    env_file:
-      - .env.dev
+    image: "docker.dragonflydb.io/dragonflydb/dragonfly" # currently v1.39.0, I think
+    env_file: ".env.dev"
     ulimits:
       memlock: -1
     ports:
-      - "6379:6379"
+      - "{$DRAGONFLY_PORT:-6379}:6379"
     volumes:
-      - dragonflydata:/data
+      - dragonfly_data:/data
 
 volumes:
-  pgdata:
-  dragonflydata:
+  pg_data:
+  dragonfly_data:
   kafka_data:
