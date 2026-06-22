@@ -15,14 +15,14 @@ pub const JWT_LIFETIME: Duration = Duration::hours(1);
 pub const REFRESH_TOKEN_LIFETIME: Duration = Duration::days(365);
 pub const KEY_PAIR_LIFETIME: Duration = Duration::hours(512);
 
-pub const MIN_EMAIL_LENGHT: usize = 3;
-pub const MAX_EMAIL_LENGHT: usize = 32;
+pub const MIN_EMAIL_LENGTH: usize = 3;
+pub const MAX_EMAIL_LENGTH: usize = 32;
 
-pub const MIN_NAME_LENGHT: usize = 5;
-pub const MAX_NAME_LENGHT: usize = 25;
+pub const MIN_NAME_LENGTH: usize = 5;
+pub const MAX_NAME_LENGTH: usize = 25;
 
-pub const MIN_PASSWORD_LENGHT: usize = 5;
-pub const MAX_PASSWORD_LENGHT: usize = 64;
+pub const MIN_PASSWORD_LENGTH: usize = 5;
+pub const MAX_PASSWORD_LENGTH: usize = 64;
 
 #[derive(Debug)]
 pub struct KeyPair {
