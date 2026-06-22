@@ -15,6 +15,7 @@ jobs:
   deploy-services:
     if: github.event.pull_request.merged == true
     runs-on: self-hosted
+    environment: Production
 
     steps:
       - name: Checkout source code
@@ -27,6 +28,10 @@ jobs:
           ENV_PROD: ${{ secrets.ENV_PROD }}
         run: |
           echo "$ENV_PROD" > .env.prod
+
+      - name: Verify .env.prod
+        run: |
+          sed 's/=.*/=***/' .env.prod
 
       - name: Verify Docker information
         run: |
