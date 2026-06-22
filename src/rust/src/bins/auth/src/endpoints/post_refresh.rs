@@ -18,7 +18,7 @@ pub struct Req {
 #[derive(Serialize, Deserialize, ToSchema, Zeroize, ZeroizeOnDrop)]
 #[schema(as = Post::Refresh::Res)]
 pub struct Res {
-    jwt: String,
+    access_token: String,
 }
 
 #[utoipa::path(
@@ -40,8 +40,8 @@ pub async fn post_refresh(
         None => return Err(HttpError::BadRequest("invalid refresh token".into())),
     };
     let claims = JWTClaims::new(token_data.user_id, token_data.roles, JWT_LIFETIME);
-    let jwt = sign_jwt(&state.rsa_key_pair.private_key, claims)
+    let jwt = sign_jwt(&state.ec_key_pair.private_key, claims)
         .or_raise(|| HttpError::Internal("jwt error".into()))?;
 
-    Ok(Json(Res { jwt }))
+    Ok(Json(Res { access_token: jwt }))
 }
