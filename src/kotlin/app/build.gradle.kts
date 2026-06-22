@@ -2,10 +2,18 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotzilla)
+    alias(libs.plugins.koin.compiler)
 }
 
 kotlin {
     jvmToolchain(21)
+}
+
+koinCompiler {
+    compileSafety = true
+    strictSafety = true
+    skipDefaultValues = true
 }
 
 android {
@@ -52,6 +60,9 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.datastore.tink)
+    implementation(libs.accompanist.permissions)
 
     // navigation
     implementation(libs.androidx.navigation3.runtime)
@@ -64,7 +75,8 @@ dependencies {
 
     // Android instrumentation UI tests
     androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4) // Automatically handles Espresso setup smoothly
+    androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
 
     // debug configurations
     debugImplementation(libs.androidx.compose.ui.tooling)

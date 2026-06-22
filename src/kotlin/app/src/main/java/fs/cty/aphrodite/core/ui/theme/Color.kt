@@ -1,4 +1,4 @@
-package fs.cty.aphrodite.ui.theme
+package fs.cty.aphrodite.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
