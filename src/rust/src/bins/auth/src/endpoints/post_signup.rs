@@ -3,8 +3,8 @@ use email_address::EmailAddress;
 use exn::ResultExt;
 use serde::{Deserialize, Serialize};
 use unit_auth::{
-    JWT_LIFETIME, JWTClaims, MAX_EMAIL_LENGHT, MAX_NAME_LENGHT, MAX_PASSWORD_LENGHT,
-    MIN_EMAIL_LENGHT, MIN_NAME_LENGHT, MIN_PASSWORD_LENGHT, REFRESH_TOKEN_LIFETIME, jwt::sign_jwt,
+    JWT_LIFETIME, JWTClaims, MAX_EMAIL_LENGTH, MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH,
+    MIN_EMAIL_LENGTH, MIN_NAME_LENGTH, MIN_PASSWORD_LENGTH, REFRESH_TOKEN_LIFETIME, jwt::sign_jwt,
 };
 use unit_crud::{
     refresh_token::create_refresh_token::create_refresh_token,
@@ -47,19 +47,19 @@ pub async fn post_signup(
     State(state): State<AppState>,
     Json(req): Json<Req>,
 ) -> Result<Json<Res>, HttpError> {
-    if !(MIN_EMAIL_LENGHT..=MAX_EMAIL_LENGHT).contains(&req.email.as_str().len()) {
+    if !(MIN_EMAIL_LENGTH..=MAX_EMAIL_LENGTH).contains(&req.email.as_str().len()) {
         return Err(HttpError::BadRequest(format!(
-            "Email should be between {MIN_EMAIL_LENGHT} and {MAX_EMAIL_LENGHT}"
+            "Email should be between {MIN_EMAIL_LENGTH} and {MAX_EMAIL_LENGTH}"
         )));
     }
-    if !(MIN_NAME_LENGHT..=MAX_NAME_LENGHT).contains(&req.name.len()) {
+    if !(MIN_NAME_LENGTH..=MAX_NAME_LENGTH).contains(&req.name.len()) {
         return Err(HttpError::BadRequest(format!(
-            "Name should be between {MIN_NAME_LENGHT} and {MAX_NAME_LENGHT}"
+            "Name should be between {MIN_NAME_LENGTH} and {MAX_NAME_LENGTH}"
         )));
     }
-    if !(MIN_PASSWORD_LENGHT..=MAX_PASSWORD_LENGHT).contains(&req.password.len()) {
+    if !(MIN_PASSWORD_LENGTH..=MAX_PASSWORD_LENGTH).contains(&req.password.len()) {
         return Err(HttpError::BadRequest(format!(
-            "Password should be between {MIN_PASSWORD_LENGHT} and {MAX_PASSWORD_LENGHT}"
+            "Password should be between {MIN_PASSWORD_LENGTH} and {MAX_PASSWORD_LENGTH}"
         )));
     }
 
