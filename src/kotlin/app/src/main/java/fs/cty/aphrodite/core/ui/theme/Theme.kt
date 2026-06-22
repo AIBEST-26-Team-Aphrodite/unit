@@ -1,4 +1,4 @@
-package fs.cty.aphrodite.ui.theme
+package fs.cty.aphrodite.core.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
