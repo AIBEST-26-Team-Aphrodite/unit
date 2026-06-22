@@ -1,0 +1,17 @@
+[package]
+name = "unit_crud"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+unit_auth = { workspace = true }
+sqlx = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }
+exn = { workspace = true }
+log = { workspace = true }
+chrono = { workspace = true }
+argon2 = { workspace = true }
+email_address = { workspace = true }
+serde = { workspace = true }
+zeroize = { workspace = true }

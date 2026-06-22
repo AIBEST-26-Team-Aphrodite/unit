@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:18.4
     environment:
       POSTGRES_USER: unit
       POSTGRES_PASSWORD: unit
@@ -16,7 +16,7 @@ services:
       retries: 5
 
   kafka:
-    image: apache/kafka:latest
+    image: apache/kafka:4.3.0
     container_name: kafka
     hostname: kafka
     ports:
