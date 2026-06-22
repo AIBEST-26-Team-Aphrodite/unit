@@ -30,7 +30,7 @@ pub struct Req {
 #[schema(as = Post::Signup::Res)]
 pub struct Res {
     refresh_token: String,
-    jwt: String,
+    access_token: String,
 }
 
 #[utoipa::path(
@@ -87,8 +87,8 @@ pub async fn post_signup(
             .await
             .or_raise(|| HttpError::Internal("db error".into()))?;
     let claims = JWTClaims::new(user_id, roles.to_vec(), JWT_LIFETIME);
-    let jwt = sign_jwt(&state.rsa_key_pair.private_key, claims)
+    let jwt = sign_jwt(&state.ec_key_pair.private_key, claims)
         .or_raise(|| HttpError::Internal("jwt error".into()))?;
 
-    Ok(Json(Res { refresh_token, jwt }))
+    Ok(Json(Res { refresh_token, access_token: jwt }))
 }

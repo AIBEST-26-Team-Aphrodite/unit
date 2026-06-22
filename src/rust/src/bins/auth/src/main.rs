@@ -9,7 +9,7 @@ use envconfig::Envconfig;
 use rdkafka::producer::FutureProducer;
 use sqlx::{Pool, Postgres};
 use tower_http::cors::{Any, CorsLayer};
-use unit_auth::{KeyPair, generate_rsa_key_pair::generate_rsa_key_pair};
+use unit_auth::{KeyPair, ec_key_pair_generator::generate_ec_keypair};
 use unit_init::{init_kafka_producer, init_logger, init_postgres, load_env_vars};
 
 use crate::endpoints::endpoints;
@@ -19,7 +19,7 @@ pub mod api_docs;
 pub struct AppStateInner {
     pub db_pool: Pool<Postgres>,
     pub kafka_producer: Option<FutureProducer>,
-    pub rsa_key_pair: KeyPair,
+    pub ec_key_pair: KeyPair,
     pub argon2: Argon2<'static>,
 }
 
@@ -54,7 +54,7 @@ pub struct EnvVars {
     pub auth_dns: String,
 
     // kafka
-    #[envconfig(from = "KAFKA_PORT", default = "19092")]
+    #[envconfig(from = "KAFKA_PORT", default = "9092")] // this was originally 19092
     pub kafka_port: u16,
     #[envconfig(from = "KAFKA_DNS")]
     pub kafka_dns: Option<String>, // depending if this is none you can disable kafka logging
@@ -108,12 +108,12 @@ async fn main() {
     )
     .await;
 
-    let rsa_key_pair = generate_rsa_key_pair().expect("failed to generate rsa key pair in init");
+    let ec_key_pair = generate_ec_keypair().expect("failed to generate EC key pair in init");
     let argon2 = Argon2::default();
     let state = AppState::new(AppStateInner {
         db_pool,
         kafka_producer,
-        rsa_key_pair,
+        ec_key_pair,
         argon2,
     });
 
