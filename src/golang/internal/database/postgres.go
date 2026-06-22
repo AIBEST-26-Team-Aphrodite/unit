@@ -4,10 +4,6 @@ import (
 	"database/sql"
 	"fmt"
 	"log/slog"
-	"os"
-	"path/filepath"
-	"sort"
-	"strings"
 
 	_ "github.com/lib/pq"
 )
@@ -29,34 +25,35 @@ func NewPostgresDB(dsn string) (*sql.DB, error) {
 	return db, nil
 }
 
-func RunMigrations(db *sql.DB, migrationsDir string) error {
-	entries, err := os.ReadDir(migrationsDir)
-	if err != nil {
-		return fmt.Errorf("failed to read migrations directory %s: %w", migrationsDir, err)
-	}
+/// migrations can be runned using slqx-cli or any normal migration manager
+// func RunMigrations(db *sql.DB, migrationsDir string) error {
+// 	entries, err := os.ReadDir(migrationsDir)
+// 	if err != nil {
+// 		return fmt.Errorf("failed to read migrations directory %s: %w", migrationsDir, err)
+// 	}
 
-	var upFiles []string
-	for _, e := range entries {
-		if !e.IsDir() && strings.HasSuffix(e.Name(), ".up.sql") {
-			upFiles = append(upFiles, e.Name())
-		}
-	}
+// 	var upFiles []string
+// 	for _, e := range entries {
+// 		if !e.IsDir() && strings.HasSuffix(e.Name(), ".up.sql") {
+// 			upFiles = append(upFiles, e.Name())
+// 		}
+// 	}
 
-	sort.Strings(upFiles)
+// 	sort.Strings(upFiles)
 
-	for _, name := range upFiles {
-		path := filepath.Join(migrationsDir, name)
-		content, err := os.ReadFile(path)
-		if err != nil {
-			return fmt.Errorf("failed to read migration %s: %w", name, err)
-		}
+// 	for _, name := range upFiles {
+// 		path := filepath.Join(migrationsDir, name)
+// 		content, err := os.ReadFile(path)
+// 		if err != nil {
+// 			return fmt.Errorf("failed to read migration %s: %w", name, err)
+// 		}
 
-		if _, err := db.Exec(string(content)); err != nil {
-			return fmt.Errorf("failed to execute migration %s: %w", name, err)
-		}
+// 		if _, err := db.Exec(string(content)); err != nil {
+// 			return fmt.Errorf("failed to execute migration %s: %w", name, err)
+// 		}
 
-		slog.Info("applied migration", "file", name)
-	}
+// 		slog.Info("applied migration", "file", name)
+// 	}
 
-	return nil
-}
+// 	return nil
+// }
