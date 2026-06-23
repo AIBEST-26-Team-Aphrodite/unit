@@ -10,6 +10,6 @@ use axum::extract::State;
     tag = "Auth"
 )]
 pub async fn get_public_pem(State(state): State<AppState>) -> String {
-    String::from_utf8(state.rsa_key_pair.public_key.to_vec())
+    String::from_utf8(state.ec_key_pair.public_key.to_vec())
         .expect("Public key PEM should be valid UTF-8")
 }

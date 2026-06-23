@@ -1,10 +1,11 @@
+use chrono::DateTime;
 use chrono::Duration;
-use chrono::NaiveDateTime;
 
 mod jwt_claims;
+use chrono::Utc;
 pub use jwt_claims::JWTClaims;
 
-pub mod generate_rsa_key_pair;
+pub mod ec_key_pair_generator;
 
 pub mod jwt;
 
@@ -28,5 +29,5 @@ pub const MAX_PASSWORD_LENGTH: usize = 64;
 pub struct KeyPair {
     pub private_key: Box<[u8]>,
     pub public_key: Box<[u8]>,
-    pub creation_time: NaiveDateTime,
+    pub created_at: DateTime<Utc>,
 }
