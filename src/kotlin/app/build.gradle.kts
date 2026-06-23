@@ -27,7 +27,7 @@ android {
         minSdk = 29
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -49,6 +49,7 @@ android {
 dependencies {
     // platform configurations
     implementation(platform(libs.androidx.compose.bom))
+    implementation(platform(libs.koin.bom))
     androidTestImplementation(platform(libs.androidx.compose.bom))
 
     // architecture & UI
@@ -60,6 +61,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.auth0.android.jwtdecode)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.datastore.tink)
     implementation(libs.accompanist.permissions)

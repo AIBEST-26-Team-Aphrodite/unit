@@ -6,8 +6,14 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface Screen : NavKey {
     @Serializable
+    data object Auth : Screen
+
+    @Serializable
     data object Home : Screen
 
     @Serializable
     data object Network : Screen
+
+    @Serializable
+    data object Account : Screen
 }
