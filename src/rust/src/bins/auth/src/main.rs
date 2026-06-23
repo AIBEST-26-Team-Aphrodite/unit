@@ -4,7 +4,7 @@ use std::{
 };
 
 use argon2::Argon2;
-use axum::{Router, middleware::from_fn_with_state};
+use axum::{Router, middleware::from_fn_with_state, routing::get};
 use envconfig::Envconfig;
 use rdkafka::producer::FutureProducer;
 use sqlx::{Pool, Postgres};
@@ -14,11 +14,11 @@ use tower_http::{
 };
 use unit_auth::{KeyPair, ec_key_pair_generator::generate_ec_keypair};
 use unit_init::{init_kafka, init_logger, init_postgres, load_env_vars};
-use unit_middleware::{
-    jwt_headers_middleware::jwt_headers_middleware, logging_middleware::logging_middleware,
-};
+use unit_middleware::logging_middleware::logging_middleware;
+use utoipa::OpenApi;
+use utoipa_swagger_ui::SwaggerUi;
 
-use crate::endpoints::endpoints;
+use crate::{api_docs::ApiDoc, endpoints::get_ping::get_ping};
 
 pub mod api_docs;
 
@@ -80,7 +80,7 @@ pub struct EnvVars {
     pub db_dns: String,
     #[envconfig(from = "DB_PORT", default = "5432")]
     pub db_port: u16,
-    #[envconfig(from = "POOL_MAX_CONN", default = "25")]
+    #[envconfig(from = "POOL_MAX_CONN", default = "5")]
     pub pool_max_conn: u32,
 }
 
@@ -88,10 +88,14 @@ pub struct EnvVars {
 async fn main() {
     let env: &'static EnvVars = load_env_vars();
 
-    let kafka_producer: FutureProducer =
-        init_kafka(&env.kafka_dns, env.kafka_port, env.kafka_message_timeout_ms)
-            .await
-            .expect("failed to init kafka producer");
+    let kafka_producer: FutureProducer = init_kafka(
+        &env.kafka_dns,
+        env.kafka_port,
+        env.kafka_message_timeout_ms,
+        None,
+    )
+    .await
+    .expect("failed to init kafka producer");
 
     init_logger(
         env.kafka_auth_logs_topic.to_owned(),
@@ -126,13 +130,19 @@ async fn main() {
         .allow_origin(Any)
         .allow_methods(Any)
         .allow_headers(Any);
-    let router = Router::new()
-        .merge(endpoints(&state))
+    let api_router = Router::new()
+        .merge(endpoints::endpoints(&state))
         .with_state(state.clone())
-        .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
+        // .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
         .layer(from_fn_with_state(state.clone(), logging_middleware))
         .layer(TraceLayer::new_for_http())
         .layer(cors);
+
+    let router = Router::new()
+        .merge(api_router)
+        .merge(SwaggerUi::new("/swagger").url("/api-docs/openapi.json", ApiDoc::openapi()))
+        .route("/ping", get(get_ping))
+        .with_state(state.clone()); // Ensure state is provided to the final merged router if needed
 
     log::info!("Binding and listening on {listener:?}");
     axum::serve(

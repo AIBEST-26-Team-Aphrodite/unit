@@ -37,6 +37,7 @@ services:
     volumes:
       - kafka_data:/var/lib/kafka/data
 
+
   dragonfly:
     image: "docker.dragonflydb.io/dragonflydb/dragonfly" # currently v1.39.0, I think
     env_file: ".env.dev"
