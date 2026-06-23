@@ -12,20 +12,20 @@ pub enum GenerateECError {
 }
 
 pub fn generate_ec_keypair() -> Result<KeyPair, GenerateECError> {
-    let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1)
-    .map_err(GenerateECError::Generate)?;
-    let key = EcKey::generate(&group)
-    .map_err(GenerateECError::Generate)?;
+    let group =
+        EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).map_err(GenerateECError::Generate)?;
+    let key = EcKey::generate(&group).map_err(GenerateECError::Generate)?;
 
-    let pkey = PKey::from_ec_key(key)
-    .map_err(GenerateECError::Generate)?;
+    let pkey = PKey::from_ec_key(key).map_err(GenerateECError::Generate)?;
 
-    let private_key = pkey.private_key_to_pem_pkcs8()
-    .map_err(GenerateECError::Generate)?
-    .into_boxed_slice();
-    let public_key = pkey.public_key_to_pem()
-    .map_err(GenerateECError::Generate)?
-    .into_boxed_slice();
+    let private_key = pkey
+        .private_key_to_pem_pkcs8()
+        .map_err(GenerateECError::Generate)?
+        .into_boxed_slice();
+    let public_key = pkey
+        .public_key_to_pem()
+        .map_err(GenerateECError::Generate)?
+        .into_boxed_slice();
 
     Ok(KeyPair {
         private_key,
