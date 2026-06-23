@@ -1,25 +1,14 @@
 use axum::{Json, extract::State};
-use exn::ResultExt;
-use serde::{Deserialize, Serialize};
+use exn::{ResultExt, bail};
 use unit_auth::{JWT_LIFETIME, JWTClaims, jwt::sign_jwt};
 use unit_crud::refresh_token::get_refresh_token_data::get_refresh_token_data;
 use unit_http_error::HttpError;
-use utoipa::ToSchema;
-use zeroize::{Zeroize, ZeroizeOnDrop};
+use unit_macros::exn_error;
+use unit_middleware::logging_middleware::LoggingCTX;
 
 use crate::AppState;
 
-#[derive(Serialize, Deserialize, ToSchema, Zeroize, ZeroizeOnDrop)]
-#[schema(as = Post::Refresh::Req)]
-pub struct Req {
-    pub refresh_token: String,
-}
-
-#[derive(Serialize, Deserialize, ToSchema, Zeroize, ZeroizeOnDrop)]
-#[schema(as = Post::Refresh::Res)]
-pub struct Res {
-    access_token: String,
-}
+use unit_schemas::auth::post_refresh::{Req, Res};
 
 #[utoipa::path(
     post,
@@ -28,6 +17,7 @@ pub struct Res {
     responses(),
     tag = "Auth"
 )]
+#[exn_error(LoggingCTX)]
 pub async fn post_refresh(
     State(state): State<AppState>,
     Json(req): Json<Req>,
@@ -37,7 +27,7 @@ pub async fn post_refresh(
         .or_raise(|| HttpError::Internal("db error".into()))?;
     let token_data = match token_data {
         Some(e) => e,
-        None => return Err(HttpError::BadRequest("invalid refresh token".into())),
+        None => bail!(HttpError::BadRequest("invalid refresh token".into())),
     };
     let claims = JWTClaims::new(token_data.user_id, token_data.roles, JWT_LIFETIME);
     let jwt = sign_jwt(&state.ec_key_pair.private_key, claims)
