@@ -124,6 +124,7 @@ dependencies = [
  "unit_schemas",
  "utoipa",
  "utoipa-swagger-ui",
+ "uuid",
  "zeroize",
 ]
 
@@ -1293,11 +1294,13 @@ dependencies = [
  "thiserror",
  "tokio",
  "tower-http",
+ "unit_auth",
  "unit_crud",
  "unit_http_error",
  "unit_init",
  "unit_macros",
  "unit_middleware",
+ "unit_notifications",
  "unit_schemas",
  "utoipa",
  "utoipa-swagger-ui",
@@ -2622,6 +2625,8 @@ dependencies = [
  "axum",
  "exn",
  "log",
+ "serde",
+ "serde_json",
  "thiserror",
 ]
 
@@ -2678,6 +2683,7 @@ dependencies = [
  "log",
  "rdkafka",
  "serde",
+ "serde_json",
  "thiserror",
  "uuid",
 ]

@@ -1,12 +1,19 @@
 use std::{
     net::{IpAddr, SocketAddr},
     ops::Deref,
+    str::FromStr,
+    time::Duration,
 };
 
-use axum::{Router, middleware::from_fn_with_state};
+use axum::{Router, middleware::from_fn_with_state, routing::get};
 use envconfig::Envconfig;
-use rdkafka::{consumer::StreamConsumer, producer::FutureProducer};
-use redis::aio::ConnectionManager;
+use rdkafka::{
+    Message,
+    consumer::{Consumer, StreamConsumer},
+    producer::FutureProducer,
+};
+use redis::{AsyncCommands, aio::ConnectionManager};
+use tokio::time::sleep;
 use tower_http::{
     cors::{Any, CorsLayer},
     trace::TraceLayer,
@@ -15,10 +22,16 @@ use unit_init::{init_kafka, init_logger, init_redis, load_env_vars};
 use unit_middleware::{
     jwt_headers_middleware::jwt_headers_middleware, logging_middleware::logging_middleware,
 };
+use unit_notifications::{Notification, send_notification};
+use utoipa::OpenApi;
+use utoipa_swagger_ui::SwaggerUi;
+use uuid::Uuid;
+
+use crate::{api_docs::ApiDoc, connection_store::ConnectionStore, endpoints::get_ping::get_ping};
 
 pub mod api_docs;
 
-mod connection_store;
+pub mod connection_store;
 
 pub mod endpoints;
 
@@ -26,6 +39,7 @@ pub struct AppStateInner {
     pub redis_pool: ConnectionManager,
     pub kafka_producer: FutureProducer,
     pub kafka_consumer: StreamConsumer,
+    pub connection_store: ConnectionStore,
 }
 
 #[derive(Clone)]
@@ -70,16 +84,25 @@ pub struct EnvVars {
     pub kafka_notificater_logs_topic: String,
     #[envconfig(from = "KAFKA_NOTIFICATIONS_TOPIC", default = "notifications")]
     pub kafka_notifications_topic: String,
+    #[envconfig(
+        from = "KAFKA_NOTIFICATIONS_CONSUMER_GROUP_ID",
+        default = "notifications_consumer_group"
+    )]
+    pub kafka_notifications_consumer_group_id: String,
 }
 
 #[tokio::main]
 async fn main() {
     let env: &'static EnvVars = load_env_vars();
 
-    let kafka_producer: FutureProducer =
-        init_kafka(&env.kafka_dns, env.kafka_port, env.kafka_message_timeout_ms)
-            .await
-            .expect("failed to init kafka producer");
+    let kafka_producer: FutureProducer = init_kafka(
+        &env.kafka_dns,
+        env.kafka_port,
+        env.kafka_message_timeout_ms,
+        None,
+    )
+    .await
+    .expect("failed to init kafka producer");
 
     init_logger(
         env.kafka_notificater_logs_topic.to_owned(),
@@ -87,10 +110,29 @@ async fn main() {
     )
     .await;
 
-    let kafka_consumer: StreamConsumer =
-        init_kafka(&env.kafka_dns, env.kafka_port, env.kafka_message_timeout_ms)
-            .await
-            .expect("failed to init kafka consumer");
+    // to init the kafka topic
+    send_notification(
+        &kafka_producer,
+        &env.kafka_notifications_topic,
+        Uuid::from_str("17138e87-d5bd-470c-b142-a8631306dc7e").unwrap(),
+        Notification {
+            hello: "world".into(),
+        },
+    )
+    .await
+    .unwrap();
+
+    let kafka_consumer: StreamConsumer = init_kafka(
+        &env.kafka_dns,
+        env.kafka_port,
+        env.kafka_message_timeout_ms,
+        Some(&env.kafka_notifications_consumer_group_id),
+    )
+    .await
+    .expect("failed to init kafka consumer");
+    kafka_consumer
+        .subscribe(&[&env.kafka_notifications_topic])
+        .expect("Can't subscribe to specified consumer topic");
 
     let redis_pool = init_redis(&env.redis_connection_str)
         .await
@@ -100,6 +142,7 @@ async fn main() {
         kafka_producer,
         kafka_consumer,
         redis_pool,
+        connection_store: ConnectionStore::new(),
     });
 
     let listener = {
@@ -111,13 +154,22 @@ async fn main() {
         .allow_methods(Any)
         .allow_headers(Any);
 
-    let router = Router::new()
+    let api_router = Router::new()
         .merge(endpoints::endpoints(&state))
         .with_state(state.clone())
         .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
         .layer(from_fn_with_state(state.clone(), logging_middleware))
         .layer(TraceLayer::new_for_http())
         .layer(cors);
+
+    let router = Router::new()
+        .merge(api_router)
+        .merge(SwaggerUi::new("/swagger").url("/api-docs/openapi.json", ApiDoc::openapi()))
+        .route("/ping", get(get_ping))
+        .with_state(state.clone()); // Ensure state is provided to the final merged router if needed
+
+    tokio::spawn(create_background_kafka_consumer(state.clone()));
+
     log::info!("Binding and listening on {listener:?}");
     axum::serve(
         listener,
@@ -127,14 +179,58 @@ async fn main() {
     .unwrap();
 }
 
-// pub async fn create_background_kafka_consumer(state: AppState) {
-//     loop {
-//         let msg = match state.kafka_consumer.recv().await {
-//             Ok(e) => e,
-//             Err(err) => {
-//                 log::error!("failed to consume from kafka: {err}");
-//                 continue;
-//             }
-//         };
-//     }
-// }
+pub async fn create_background_kafka_consumer(state: AppState) {
+    loop {
+        let kafka_msg = match state.kafka_consumer.recv().await {
+            Ok(e) => e,
+            Err(err) => {
+                log::error!("failed to consume from kafka: {err}");
+                sleep(Duration::from_secs(3)).await;
+                continue;
+            }
+        };
+
+        let notification = match kafka_msg.payload_view::<str>() {
+            Some(Ok(e)) => e,
+            _ => continue,
+        };
+
+        let key = match kafka_msg.key_view::<str>() {
+            Some(Ok(e)) => e,
+            _ => continue,
+        };
+
+        let user_id = match Uuid::from_str(key) {
+            Ok(e) => e,
+            Err(_) => {
+                log::error!("The kafka key is not a uuid user id");
+                continue;
+            }
+        };
+
+        if !state
+            .connection_store
+            .send_notification(&user_id, notification.to_owned())
+            .await
+        {
+            log::info!(
+                "User {} not connected. Forwarding message to Redis cache.",
+                user_id
+            );
+            let redis_key = format!("offline_notifications:{}", user_id);
+
+            let mut redis_conn = state.redis_pool.clone();
+
+            let redis_res: Result<(), redis::RedisError> =
+                redis_conn.rpush(&redis_key, notification).await;
+
+            if let Err(err) = redis_res {
+                log::error!(
+                    "Failed to cache notification in Redis for user {}: {}",
+                    user_id,
+                    err
+                );
+            }
+        };
+    }
+}
