@@ -43,9 +43,17 @@ pub async fn jwt_headers_middleware(
         logging_ctx.add_extra("jwt", claims);
     }
 
-    if let Some(claims) = claims {
-        request.extensions_mut().insert(claims);
-    }
+    let Some(claims) = claims else {
+        let error_message = if cfg!(debug_assertions) {
+            "Nevalidni sa ti auth hedarite bratle, sloshi sub s uuid" // debug only 
+        } else {
+            "Missing or invalid authentication tokens"
+        };
+
+        return Err(HttpError::Unauthorized(error_message.into()));
+    };
+
+    request.extensions_mut().insert(claims);
 
     let response = next.run(request).await;
 

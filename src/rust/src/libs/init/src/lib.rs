@@ -51,20 +51,26 @@ pub async fn init_kafka<KafkaClient>(
     kafka_dns: &str,
     kafka_port: u16,
     msg_timeout: u64,
+    group_id: Option<&str>,
 ) -> Result<KafkaClient, KafkaError>
 where
     KafkaClient: FromClientConfig,
 {
     let kafka_connect_url = format!("{}:{}", kafka_dns, kafka_port);
-    println!("produser kafka connect url is: {kafka_connect_url}");
+    println!("Kafka connect url is: {kafka_connect_url}");
 
-    let client = ClientConfig::new()
+    let mut config = ClientConfig::new();
+    config
         .set("bootstrap.servers", kafka_connect_url)
-        .set("message.timeout.ms", msg_timeout.to_string())
-        .create()
-        .or_raise(|| KafkaError::Connecton)?;
+        .set("message.timeout.ms", msg_timeout.to_string());
 
-    println!("connected to kafka and inited kafka future producer");
+    if let Some(group) = group_id {
+        config.set("group.id", group);
+    }
+
+    let client = config.create().or_raise(|| KafkaError::Connecton)?;
+
+    println!("Connected to kafka successfully");
 
     Ok(client)
 }
