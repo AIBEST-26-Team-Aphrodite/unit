@@ -43,7 +43,7 @@ services:
     ulimits:
       memlock: -1
     ports:
-      - "{$DRAGONFLY_PORT:-6379}:6379"
+      - "${DRAGONFLY_PORT:-6379}:6379"
     volumes:
       - dragonfly_data:/data
 
