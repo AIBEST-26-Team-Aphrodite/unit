@@ -28,11 +28,11 @@ pub enum HttpError {
 impl From<Exn<HttpError>> for HttpError {
     fn from(err: Exn<HttpError>) -> Self {
         let e = err.deref();
-        if let HttpError::Internal(_) = e {
-            log::error!("{:?}", err);
-        } else {
-            log::debug!("{:?}", err);
-        };
+        // if let HttpError::Internal(_) = e {
+        //     log::error!("{:?}", err);
+        // } else {
+        //     log::debug!("{:?}", err);
+        // };
         e.to_owned()
     }
 }

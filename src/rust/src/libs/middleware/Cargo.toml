@@ -1,0 +1,18 @@
+[package]
+name = "unit_middleware"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+unit_auth = { workspace = true }
+
+tower-http = { workspace  = true }
+axum = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+parking_lot = { workspace = true }
+uuid = { workspace = true }
+unit_http_error = { workspace = true }
+log = { workspace = true }
+exn = { workspace = true }
+thiserror = { workspace = true }
