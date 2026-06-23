@@ -19,12 +19,15 @@ import androidx.compose.ui.unit.dp
 import fs.cty.aphrodite.R
 
 @Composable
-fun NotificationPermissionBanner(isPermanentlyDenied: Boolean) {
+fun NotificationPermissionBanner(
+    modifier: Modifier = Modifier,
+    isPermanentlyDenied: Boolean
+) {
     val context = LocalContext.current
 
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
-        modifier = Modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth()
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),

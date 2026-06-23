@@ -29,7 +29,7 @@ class NotificationServiceImpl(
 
     fun areNotificationsEnabled() = manager.areNotificationsEnabled()
 
-    // TODO: Decide how to handle failure when showing notifications
+    // TODO: decide how to handle failure when showing notifications
     // currently, I do it like I would in Zig - try and if it fails, return a failure
     // eventually, I might change it to use a sealed interface or something of this nature, but only if the failure surface grows
     @SuppressLint("MissingPermission")

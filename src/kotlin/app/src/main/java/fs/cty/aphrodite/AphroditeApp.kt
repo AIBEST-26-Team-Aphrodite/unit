@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
 import fs.cty.aphrodite.core.di.NetworkModule
-import fs.cty.aphrodite.core.di.StorageModule
 import fs.cty.aphrodite.core.di.UtilModule
 import fs.cty.aphrodite.core.di.navigationModule
 import io.kotzilla.generated.monitoring
@@ -14,7 +13,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.annotation.KoinApplication
 import org.koin.plugin.module.dsl.startKoin
 
-@KoinApplication(modules = [UtilModule::class, NetworkModule::class, StorageModule::class])
+@KoinApplication(modules = [UtilModule::class, NetworkModule::class])
 class AphroditeApp : Application() {
     override fun onCreate() {
         super.onCreate()
@@ -22,9 +21,8 @@ class AphroditeApp : Application() {
         startKoin<AphroditeApp> {
             androidContext(this@AphroditeApp)
             monitoring()
-            modules(
-                navigationModule
-            )
+
+            modules(navigationModule)
         }
     }
 
