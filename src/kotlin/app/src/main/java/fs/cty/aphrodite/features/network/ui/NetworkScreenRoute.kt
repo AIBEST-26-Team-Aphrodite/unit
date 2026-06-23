@@ -1,10 +1,9 @@
-package fs.cty.aphrodite.features.network.data
+package fs.cty.aphrodite.features.network.ui
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import fs.cty.aphrodite.core.utils.SnackbarManager
-import fs.cty.aphrodite.features.network.ui.NetworkScreen
 
 @Composable
 fun NetworkScreenRoute(
