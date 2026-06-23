@@ -1,5 +1,9 @@
-package fs.cty.aphrodite.core.navigation
+package fs.cty.aphrodite.core.shell
 
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -7,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,27 +22,31 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import fs.cty.aphrodite.core.navigation.AppBottomBar
+import fs.cty.aphrodite.core.navigation.AppNavigator
+import fs.cty.aphrodite.core.navigation.LocalNavigator
+import fs.cty.aphrodite.core.navigation.Screen
 import fs.cty.aphrodite.core.ui.elements.NotificationPermissionBanner
-import fs.cty.aphrodite.core.ui.helpers.NotificationPermissionStatus
-import fs.cty.aphrodite.core.ui.helpers.rememberNotificationPermissionState
+import fs.cty.aphrodite.core.ui.elements.NotificationPermissionStatus
+import fs.cty.aphrodite.core.ui.elements.rememberNotificationPermissionState
 import org.koin.compose.navigation3.koinEntryProvider
 import org.koin.core.annotation.KoinExperimentalAPI
 
 @OptIn(KoinExperimentalAPI::class)
 @Composable
-fun AppRoot(modifier: Modifier = Modifier) {
+fun AuthenticatedMainScreenLayout() {
     val notificationStatus = rememberNotificationPermissionState()
-
     val backStack = rememberNavBackStack(Screen.Home)
     val navigator = remember(backStack) { AppNavigator(backStack) }
     val entryProvider = koinEntryProvider<NavKey>()
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
         Column(
-            modifier = modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize()
         ) {
             if (notificationStatus != NotificationPermissionStatus.Granted) {
                 NotificationPermissionBanner(
+                    modifier = Modifier.statusBarsPadding(),
                     isPermanentlyDenied = notificationStatus == NotificationPermissionStatus.PermanentlyDenied
                 )
             }
@@ -47,36 +56,50 @@ fun AppRoot(modifier: Modifier = Modifier) {
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 bottomBar = {
                     val currentScreen = backStack.lastOrNull() as? Screen
-
                     if (currentScreen != null) {
                         AppBottomBar(
                             currentScreen = currentScreen,
                             onTabSelected = { clickedScreen ->
-                                if (currentScreen != clickedScreen) {
-                                    //backStack.clear()
-                                    backStack.add(clickedScreen)
-                                }
+                                navigator.switchTab(clickedScreen)
                             }
                         )
                     }
                 }
             ) { structuralPadding ->
                 NavDisplay(
-                    modifier = Modifier.padding(structuralPadding),
+                    modifier = Modifier
+                        .padding(structuralPadding),
                     backStack = backStack,
                     onBack = { navigator.goBack() },
                     entryProvider = entryProvider,
+                    sizeTransform = SizeTransform(clip = false),
                     transitionSpec = {
-                        slideInHorizontally(initialOffsetX = { it }) togetherWith
-                                slideOutHorizontally(targetOffsetX = { -it })
+                        slideInHorizontally(animationSpec = tween(300)) { it } + fadeIn(tween(300)) togetherWith
+                                slideOutHorizontally(animationSpec = tween(300)) { -it } + fadeOut(
+                            tween(300)
+                        )
                     },
                     popTransitionSpec = {
-                        slideInHorizontally(initialOffsetX = { -it }) togetherWith
-                                slideOutHorizontally(targetOffsetX = { it })
+                        val transform =
+                            slideInHorizontally(animationSpec = tween(300)) { -it } + fadeIn(
+                                tween(300)
+                            ) togetherWith
+                                    slideOutHorizontally(animationSpec = tween(300)) { it } + fadeOut(
+                                tween(300)
+                            )
+
+                        transform.apply { targetContentZIndex = -1f }
                     },
                     predictivePopTransitionSpec = {
-                        slideInHorizontally(initialOffsetX = { -it }) togetherWith
-                                slideOutHorizontally(targetOffsetX = { it })
+                        val transform =
+                            slideInHorizontally(animationSpec = tween(300)) { -it } + fadeIn(
+                                tween(300)
+                            ) togetherWith
+                                    slideOutHorizontally(animationSpec = tween(300)) { it } + fadeOut(
+                                tween(300)
+                            )
+
+                        transform.apply { targetContentZIndex = -1f }
                     },
                     entryDecorators = listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),

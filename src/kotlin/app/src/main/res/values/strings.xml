@@ -7,4 +7,18 @@
     <string name="notification_channel_description">General application state updates</string>
     <string name="home">Home</string>
     <string name="network">Network</string>
+    <string name="name">Username</string>
+    <string name="email">Email</string>
+    <string name="invalid_email">Invalid email!</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm password</string>
+    <string name="passwords_do_not_match">Passwords do not match!</string>
+    <string name="sign_in">Sign In</string>
+    <string name="sign_up">Sign Up</string>
+    <string name="min_length">Minimum length: 5</string>
+    <string name="uppercase">Has uppercase</string>
+    <string name="lowercase">Has lowercase</string>
+    <string name="digit">Has digit</string>
+    <string name="already_have_an_account">Already have an account?</string>
+    <string name="no_account">No account?</string>"
 </resources>

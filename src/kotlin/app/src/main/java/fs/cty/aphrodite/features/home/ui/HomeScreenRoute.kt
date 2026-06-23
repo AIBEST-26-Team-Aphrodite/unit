@@ -1,12 +1,12 @@
-package fs.cty.aphrodite.features.home.data
+package fs.cty.aphrodite.features.home.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fs.cty.aphrodite.features.home.ui.HomeScreen
-import org.koin.androidx.compose.koinViewModel
+import fs.cty.aphrodite.features.home.data.HomeViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HomeScreenRoute(
