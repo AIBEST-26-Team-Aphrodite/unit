@@ -1,6 +1,5 @@
 package fs.cty.aphrodite.features.home.data
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import fs.cty.aphrodite.AphroditeApp
 import fs.cty.aphrodite.core.utils.NotificationService

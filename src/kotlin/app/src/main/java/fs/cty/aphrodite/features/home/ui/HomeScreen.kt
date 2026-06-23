@@ -32,7 +32,6 @@ fun HomeScreen(
 ) {
     val notificationIdState = remember { mutableStateOf("") }
 
-    // Sync UI local state back to route if needed, or handle locally
     LaunchedEffect(notificationIdState.value) {
         onNotificationIdChanged(notificationIdState.value.toIntOrNull() ?: 0)
     }
