@@ -90,5 +90,8 @@ pub async fn post_signup(
     let jwt = sign_jwt(&state.ec_key_pair.private_key, claims)
         .or_raise(|| HttpError::Internal("jwt error".into()))?;
 
-    Ok(Json(Res { refresh_token, access_token: jwt }))
+    Ok(Json(Res {
+        refresh_token,
+        access_token: jwt,
+    }))
 }
