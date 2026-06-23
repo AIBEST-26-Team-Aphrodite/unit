@@ -1,4 +1,4 @@
-package fs.cty.aphrodite.core.ui.helpers
+package fs.cty.aphrodite.core.ui.elements
 
 import android.Manifest
 import android.os.Build

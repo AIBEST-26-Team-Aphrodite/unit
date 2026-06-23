@@ -8,15 +8,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 
+val bottomNavItems = listOf(BottomNavItem.Home, BottomNavItem.Network, BottomNavItem.Account)
+
 @Composable
 fun AppBottomBar(
     currentScreen: Screen,
     onTabSelected: (Screen) -> Unit
 ) {
-    val navItems = listOf(BottomNavItem.Home, BottomNavItem.Network)
-
     NavigationBar {
-        navItems.forEach { item ->
+        bottomNavItems.forEach { item ->
             NavigationBarItem(
                 selected = currentScreen == item.screen,
                 onClick = { onTabSelected(item.screen) },
