@@ -1,6 +1,7 @@
 package fs.cty.aphrodite
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -10,7 +11,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import fs.cty.aphrodite.core.shell.AppRootRoute
 import fs.cty.aphrodite.core.ui.theme.AphroditeTheme
@@ -23,16 +27,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        setContent {
-            val snackbarHostState = remember { SnackbarHostState() }
+        var koinReady by mutableStateOf(false)
 
-            LaunchedEffect(Unit) {
-                SnackbarManager.messages.collect { event ->
-                    snackbarHostState.showSnackbar(
-                        message = event.message,
-                        duration = event.duration
-                    )
-                }
+        lifecycleScope.launch {
+            KoinPlatform.getKoin().let { koin ->
+                koin.instanceRegistry.instances.entries
+                    .sortedBy { it.key }
+                    .forEach { (key, instance) ->
+                        Log.d("KOIN_GRAPH", "[$key] -> ${instance.beanDefinition}")
+                    }
             }
 
             AphroditeTheme {

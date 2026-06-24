@@ -2,7 +2,8 @@ use envconfig::Envconfig;
 use exn::{Result, ResultExt};
 use kafka_writer_rs::KafkaLogWriter;
 use log_json_serializer::parse_log;
-use rdkafka::{ClientConfig, producer::FutureProducer};
+use rdkafka::{ClientConfig, config::FromClientConfig, producer::FutureProducer};
+use redis::aio::ConnectionManager;
 use sqlx::{Pool, Postgres, postgres::PgPoolOptions};
 use std::{path::Path, time::Duration};
 use tokio::time::sleep;
@@ -16,7 +17,7 @@ pub async fn init_postgres(
     max_conn_pool: u32,
 ) -> Pool<Postgres> {
     let db_url: String = format!("postgres://{}:{}@{}:{}/{}", user, pass, dns, port, db);
-    println!("creating a connection with db: {}", db);
+    log::info!("creating a connection with db: {}", db);
     // log::debug!("postgres connection url: {db_url}");
 
     let pool = loop {
@@ -29,7 +30,7 @@ pub async fn init_postgres(
                 break e;
             }
             Err(err) => {
-                eprintln!("failed to connect to postres: {err}, retrying in a few secs");
+                log::error!("failed to connect to postres: {err}, retrying in a few secs");
                 sleep(Duration::from_secs(30)).await;
                 continue;
             }
@@ -42,25 +43,34 @@ pub async fn init_postgres(
 
 #[derive(thiserror::Error, Debug)]
 pub enum KafkaError {
-    #[error("Failet to connect to Kafka to create producer")]
+    #[error("Failed to connect to Kafka to create producer")]
     Connecton,
 }
 
-pub async fn init_kafka_producer(
+pub async fn init_kafka<KafkaClient>(
     kafka_dns: &str,
     kafka_port: u16,
     msg_timeout: u64,
-) -> Result<FutureProducer, KafkaError> {
+    group_id: Option<&str>,
+) -> Result<KafkaClient, KafkaError>
+where
+    KafkaClient: FromClientConfig,
+{
     let kafka_connect_url = format!("{}:{}", kafka_dns, kafka_port);
-    println!("kafka connect url is: {kafka_connect_url}");
+    println!("Kafka connect url is: {kafka_connect_url}");
 
-    let client = ClientConfig::new()
+    let mut config = ClientConfig::new();
+    config
         .set("bootstrap.servers", kafka_connect_url)
-        .set("message.timeout.ms", msg_timeout.to_string())
-        .create()
-        .or_raise(|| KafkaError::Connecton)?;
+        .set("message.timeout.ms", msg_timeout.to_string());
 
-    println!("connected to kafka and inited kafka future producer");
+    if let Some(group) = group_id {
+        config.set("group.id", group);
+    }
+
+    let client = config.create().or_raise(|| KafkaError::Connecton)?;
+
+    println!("Connected to kafka successfully");
 
     Ok(client)
 }
@@ -90,6 +100,21 @@ pub async fn init_logger(logs_topic: String, producer: Option<FutureProducer>) {
     };
     fern.apply().expect("failed to create logger");
     log::info!("inited logger");
+}
+
+#[derive(thiserror::Error, Debug)]
+pub enum RedisError {
+    #[error("Failed to open a connection with redis")]
+    Open,
+    #[error("Failed to create redis connection manager")]
+    ConnManager,
+}
+
+pub async fn init_redis(connection_str: &str) -> Result<ConnectionManager, RedisError> {
+    let client = redis::Client::open(connection_str).or_raise(|| RedisError::Open)?;
+    ConnectionManager::new(client)
+        .await
+        .or_raise(|| RedisError::ConnManager)
 }
 
 pub fn load_env_vars<EnvVars: Envconfig>() -> &'static EnvVars {
