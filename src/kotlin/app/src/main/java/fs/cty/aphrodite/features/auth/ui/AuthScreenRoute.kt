@@ -14,14 +14,14 @@ fun AuthScreenRoute(
     modifier: Modifier = Modifier,
     authViewModel: AuthViewModel = koinViewModel()
 ) {
-    val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
+    val authState by authViewModel.authState.collectAsStateWithLifecycle()
 
-    BackHandler(enabled = uiState.authMode == AuthMode.Register) {
+    BackHandler(enabled = authState.authMode == AuthMode.Register) {
         authViewModel.toggleMode()
     }
 
     AuthScreen(
-        state = uiState,
+        state = authState,
         onNameChanged = authViewModel::onNameChanged,
         onEmailChanged = authViewModel::onEmailChanged,
         onPasswordChanged = authViewModel::onPasswordChanged,

@@ -6,9 +6,7 @@ plugins {
     alias(libs.plugins.koin.compiler)
 }
 
-kotlin {
-    jvmToolchain(21)
-}
+kotlin.jvmToolchain(21)
 
 koinCompiler {
     compileSafety = true
@@ -27,7 +25,7 @@ android {
         minSdk = 29
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.2"
+        versionName = "0.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
