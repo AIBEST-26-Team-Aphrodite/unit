@@ -79,11 +79,14 @@ services:
       - loki
     networks:
       - logging
+    volumes:
+    - 'grafana_storage:/var/lib/grafana'
 
 volumes:
   pg_data:
   dragonfly_data:
   kafka_data:
+  grafana_storage:
 
 networks:
   logging:

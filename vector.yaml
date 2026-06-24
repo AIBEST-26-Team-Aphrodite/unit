@@ -14,16 +14,22 @@ transforms:
       - "kafka_json_logs"
     source: |
       parsed, err = parse_json(.message)
+      
       if err != null {
         log("Failed to parse log line as JSON: " + err, level: "error")
+        .loki_labels.level = "error"
+        .loki_labels.module = "parse_failure"
+        .loki_labels.target = "parse_failure"
+      } else {
+        .loki_labels.level = downcase!(parsed.level || "info")
+        .loki_labels.module = parsed.module || "None"
+        .loki_labels.target = parsed.target || "None"
+        
+        .message = encode_json(parsed)
       }
 
-      # We store these inside a nested object on the root event
-      .loki_labels.env = parsed.env || "unknown"
-      .loki_labels.service = parsed.service_name || "unknown"
-      .loki_labels.level = parsed.level || "info"
-
-      .message = encode_json(parsed)
+      .loki_labels.service = replace!(.topic, "_logs", "")
+      .loki_labels.env = "production"
 
 sinks:
   loki_output:
@@ -32,8 +38,10 @@ sinks:
       - "parse_and_label_json"
     endpoint: "http://loki:3100" 
     encoding:
-      codec: "json"
+      codec: "text" 
     labels:
       env: "{{ loki_labels.env }}"
       service: "{{ loki_labels.service }}"
       level: "{{ loki_labels.level }}"
+      module: "{{ loki_labels.module }}"
+      target: "{{ loki_labels.target }}"

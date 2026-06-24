@@ -41,3 +41,4 @@ vendor/
 .pre-commit-config.yaml
 **target/
 .env.dev
+**.sqlx/
