@@ -1,0 +1,31 @@
+[package]
+name = "notificater"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+unit_init = { workspace = true }
+unit_crud = { workspace = true }
+unit_auth = { workspace = true }
+unit_notifications = { workspace = true }
+unit_http_error = { workspace = true }
+unit_middleware = { workspace = true }
+unit_macros = { workspace = true }
+unit_schemas = { workspace = true }
+
+envconfig = { workspace = true }
+thiserror = { workspace = true }
+exn = { workspace = true }
+rdkafka = { workspace = true }
+tokio = { workspace = true }
+log = { workspace = true }
+axum = { workspace = true }
+tower-http = { workspace = true }
+utoipa = { workspace = true } 
+utoipa-swagger-ui = { workspace = true } 
+serde = { workspace = true }
+email_address = { workspace = true }
+zeroize = { workspace = true }
+dashmap = { workspace = true }
+uuid = { workspace = true }
+redis = { workspace = true }

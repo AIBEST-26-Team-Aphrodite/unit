@@ -1,0 +1,39 @@
+sources:
+  kafka_json_logs:
+    type: "kafka"
+    bootstrap_servers: "kafka:9092"
+    group_id: "vector-loki-consumer"
+    topics:
+      - "notificater_logs"
+      - "auth_logs"
+
+transforms:
+  parse_and_label_json:
+    type: "remap"
+    inputs:
+      - "kafka_json_logs"
+    source: |
+      parsed, err = parse_json(.message)
+      if err != null {
+        log("Failed to parse log line as JSON: " + err, level: "error")
+      }
+
+      # We store these inside a nested object on the root event
+      .loki_labels.env = parsed.env || "unknown"
+      .loki_labels.service = parsed.service_name || "unknown"
+      .loki_labels.level = parsed.level || "info"
+
+      .message = encode_json(parsed)
+
+sinks:
+  loki_output:
+    type: "loki"
+    inputs:
+      - "parse_and_label_json"
+    endpoint: "http://loki:3100" 
+    encoding:
+      codec: "json"
+    labels:
+      env: "{{ loki_labels.env }}"
+      service: "{{ loki_labels.service }}"
+      level: "{{ loki_labels.level }}"

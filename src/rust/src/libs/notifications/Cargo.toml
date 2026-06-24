@@ -1,0 +1,14 @@
+[package]
+name = "unit_notifications"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+thiserror = { workspace = true }
+exn = { workspace = true }
+rdkafka = { workspace = true }
+log = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+email_address = { workspace = true }
+uuid = { workspace = true }

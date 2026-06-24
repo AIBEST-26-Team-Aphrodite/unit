@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"fmt"
+	"log"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"syscall"
 	"time"
 
@@ -14,20 +16,33 @@ import (
 	"github.com/trephy/unit/internal/config"
 	"github.com/trephy/unit/internal/database"
 	"github.com/trephy/unit/internal/handler"
+	"github.com/trephy/unit/internal/kafka_logger"
+	"github.com/trephy/unit/internal/multi_log_handler"
 	"github.com/trephy/unit/internal/redis"
 )
 
 func main() {
-	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo})))
-
-	// load .env if it exists — not required
-	_ = godotenv.Load()
+	err := godotenv.Load()
+	if err != nil {
+		log.Println("Notice: No .env file found. Using system environment variables.")
+	}
 
 	cfg, err := config.Load()
 	if err != nil {
 		slog.Error("failed to load config", "error", err)
 		os.Exit(1)
 	}
+
+	brokers := []string{cfg.KafkaDNS + ":" + strconv.Itoa(cfg.KafkaPort)}
+	kafkaHandler := kafka_logger.NewKafkaJSONHandler(brokers, "golang")
+	defer kafkaHandler.Close()
+	termHandler := slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{
+		Level:     slog.LevelInfo,
+		AddSource: true,
+	})
+	combinedHandler := multi_log_handler.NewMultiHandler(kafkaHandler, termHandler)
+	logger := slog.New(combinedHandler)
+	slog.SetDefault(logger)
 
 	// postgres
 	db, err := database.NewPostgresDB(cfg.DatabaseURL)
@@ -36,12 +51,6 @@ func main() {
 		os.Exit(1)
 	}
 	defer db.Close()
-
-	// migrations
-	if err := database.RunMigrations(db, "migrations"); err != nil {
-		slog.Error("failed to run migrations", "error", err)
-		os.Exit(1)
-	}
 
 	// redis
 	rdb, err := redis.NewRedisClient(cfg.RedisURL)
