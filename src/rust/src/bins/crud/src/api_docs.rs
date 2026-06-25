@@ -1,12 +1,18 @@
 use utoipa::OpenApi;
 
 use crate::endpoints::get_events;
+use crate::endpoints::get_events_event_id;
 use crate::endpoints::get_ping;
 use crate::endpoints::post_events;
 
 #[derive(OpenApi)]
 #[openapi(
-    paths(get_ping::get_ping, post_events::post_events, get_events::get_events),
+    paths(
+        get_ping::get_ping,
+        post_events::post_events,
+        get_events::get_events,
+        get_events_event_id::get_events_event_id
+    ),
     tags(),
     security()
 )]
