@@ -18,8 +18,12 @@ pub async fn create_registration(
         r#"SELECT capacity, status FROM events WHERE id = $1 FOR UPDATE;"#,
         event_id
     )
-    .fetch_one(&mut *tx)
+    .fetch_optional(&mut *tx)
     .await?;
+
+    let Some(event) = event else {
+        return Ok(None);
+    };
 
     let count_record = sqlx::query!(
         r#"SELECT COUNT(*) as "count!" FROM registrations WHERE event_id = $1 AND status = 'CONFIRMED';"#,

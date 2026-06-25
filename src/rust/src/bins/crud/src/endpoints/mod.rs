@@ -32,6 +32,9 @@ use post_events_event_id_registrations::post_events_event_id_registrations;
 pub mod delete_registrations_registration_id;
 use delete_registrations_registration_id::delete_registrations_registration_id;
 
+pub mod get_registrations_me;
+use get_registrations_me::get_registrations_me;
+
 pub fn endpoints(state: &AppState) -> Router<AppState> {
     Router::new()
         .route("/events", post(post_events))
@@ -54,5 +57,6 @@ pub fn endpoints(state: &AppState) -> Router<AppState> {
             "/registrations/{registration_id}",
             delete(delete_registrations_registration_id),
         )
+        .route("/registrations/me", get(get_registrations_me))
         .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
 }

@@ -28,13 +28,13 @@ pub async fn get_user_registrations(
                 WHERE status = 'WAITLISTED'
             )
             SELECT 
-                r.id, 
-                r.event_id, 
-                e.title, 
-                e.starts_at, 
-                r.status, 
-                r.created_at,
-                wp.position::BIGINT as waitlist_position
+                r.id as "id!", 
+                r.event_id as "event_id!", 
+                e.title as "title!", 
+                e.starts_at as "starts_at!", 
+                r.status as "status!", 
+                r.created_at as "created_at!",
+                wp.position::BIGINT as "waitlist_position"
             FROM registrations r
             JOIN events e ON r.event_id = e.id
             LEFT JOIN WaitlistPositions wp ON r.id = wp.id

@@ -60,6 +60,12 @@ pub async fn post_events_event_id_registrations(
         bail!(HttpError::BadRequest("No such event exists".into()));
     };
 
+    if event.organizer_id == claims.sub {
+        bail!(HttpError::BadRequest(
+            "Organizer cant create a registration".into()
+        ));
+    }
+
     if event.status == "DRAFT" {
         bail!(HttpError::Forbidden(
             "Cannot register for a draft event".into()
@@ -69,6 +75,7 @@ pub async fn post_events_event_id_registrations(
     let registration_status = create_registration(&event_id, &claims.sub, &state.db_pool)
         .await
         .or_raise(|| HttpError::Internal("Failed to complete event registration".into()))?;
+
     let Some(registration_status) = registration_status else {
         bail!(HttpError::BadRequest("No such event".into()));
     };

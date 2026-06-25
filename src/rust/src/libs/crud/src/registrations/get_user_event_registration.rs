@@ -10,7 +10,14 @@ pub async fn get_user_event_registration(
 ) -> Result<Option<Registrations>, sqlx::Error> {
     sqlx::query_as!(
         Registrations,
-        r#"SELECT * FROM registrations WHERE event_id = $1 AND user_id = $2 LIMIT 1;"#,
+        r#"
+            SELECT * 
+            FROM registrations 
+            WHERE event_id = $1 
+              AND user_id = $2 
+              AND status != 'CANCELLED' 
+            LIMIT 1;
+        "#,
         event_id,
         user_id
     )

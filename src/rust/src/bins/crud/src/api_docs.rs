@@ -4,6 +4,7 @@ use crate::endpoints::delete_registrations_registration_id;
 use crate::endpoints::get_events;
 use crate::endpoints::get_events_event_id;
 use crate::endpoints::get_ping;
+use crate::endpoints::get_registrations_me;
 use crate::endpoints::post_events;
 use crate::endpoints::post_events_event_id_cancel;
 use crate::endpoints::post_events_event_id_publish;
@@ -21,7 +22,8 @@ use crate::endpoints::put_events_event_id;
         post_events_event_id_publish::post_events_event_id_publish,
         post_events_event_id_cancel::post_events_event_id_cancel,
         post_events_event_id_registrations::post_events_event_id_registrations,
-        delete_registrations_registration_id::delete_registrations_registration_id
+        delete_registrations_registration_id::delete_registrations_registration_id,
+        get_registrations_me::get_registrations_me
     ),
     tags(),
     security()
