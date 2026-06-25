@@ -24,7 +24,7 @@ use uuid::Uuid;
         ("X-Gateway-sub" = Uuid, Header, description = "the user id"),
         ("X-Gateway-roles" = String, Header, description = "the user roles (JSON array string)", example = "[\"organizer\"]"),
     ),
-    description = "Get confimed list",
+    description = "Get confimed registrations",
     tag = "Registrations", 
 )]
 #[exn_error(LoggingCTX)]

@@ -43,6 +43,6 @@ pub async fn get_registrations_me(
         })
         .collect();
 
-    log::info!(ctx:serde = logging_ctx; "registrations me");
+    log::info!(ctx:serde = logging_ctx; "sent confirmed registrations");
     Ok(Json(Res { registrations }))
 }
