@@ -12,6 +12,9 @@ use get_public_pem::get_public_pem;
 pub mod post_login;
 use post_login::post_login;
 
+pub mod post_logout;
+use post_logout::post_logout;
+
 pub mod post_refresh;
 use post_refresh::post_refresh;
 
@@ -24,4 +27,5 @@ pub fn endpoints(_state: &AppState) -> Router<AppState> {
         .route("/signup", post(post_signup))
         .route("/login", post(post_login))
         .route("/refresh", post(post_refresh))
+        .route("/logout", post(post_logout))
 }

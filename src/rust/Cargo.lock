@@ -2721,10 +2721,12 @@ dependencies = [
 name = "unit_schemas"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "email_address",
  "serde",
  "unit_notifications",
  "utoipa",
+ "uuid",
  "zeroize",
 ]
 

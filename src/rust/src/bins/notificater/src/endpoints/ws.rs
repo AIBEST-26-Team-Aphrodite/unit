@@ -20,7 +20,7 @@ use crate::AppState;
     path = "/",
     description = "This endpoint is a WS, it sends notifications aimed at the user",
     params(
-      ("sub" = String, Header, description = "the user_id"),
+      ("X-Gateway-sub" = String, Header, description = "the user_id"),
     ),
     tag = "Notifications"
 )]
