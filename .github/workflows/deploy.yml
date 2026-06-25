@@ -41,12 +41,12 @@ jobs:
       - name: Stop previous instances
         run: |
           docker compose --env-file .env.prod \
-            -f compose.prod.yml down
+            -f docker-compose.yml down
 
       - name: Deploy services
         run: |
           docker compose --env-file .env.prod \
-            -f compose.prod.yml up -d --build
+            -f docker-compose.yml up -d --build
 
       - name: Cleanup old images
         run: docker image prune -f

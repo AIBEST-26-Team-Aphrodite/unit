@@ -19,7 +19,8 @@ go.work
 go.work.sum
 
 # Environment
-.env
+.env.dev
+.env.prod
 
 # IDE
 .idea/
@@ -40,4 +41,3 @@ vendor/
 .direnv
 .pre-commit-config.yaml
 **target/
-.env.dev

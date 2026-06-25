@@ -1,24 +1,79 @@
 services:
+  migrate:
+    image: alpine:3.24
+    container_name: unit-migrate
+    env_file: .env.prod
+    command: >
+      sh -c "apk update &&
+           apk add --no-cache sqlx &&
+           sqlx migrate run --source /migrations"
+    volumes:
+      - ./migrations:/migrations:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - unit-internal
+    restart: no
+
+  auth:
+    build:
+      context: src/rust
+      dockerfile: services.Dockerfile
+      target: runtime-auth
+    container_name: unit-auth-service
+    env_file: .env.prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${UNIT_AUTH_PORT:-6565}:${UNIT_AUTH_PORT:-6565}"
+    networks:
+      - unit-internal
+    restart: unless-stopped
+
+  notificater:
+    build:
+      context: src/rust
+      dockerfile: services.Dockerfile
+      target: runtime-notificater
+    container_name: unit-notificater
+    env_file: .env.prod
+    depends_on:
+      kafka:
+        condition: service_started
+      dragonfly:
+        condition: service_started
+    ports:
+      - "${UNIT_NOTIFICATER_PORT:-6464}:${UNIT_NOTIFICATER_PORT:-6464}"
+    networks:
+      - unit-internal
+    restart: unless-stopped
+
   postgres:
     image: postgres:18.4-alpine
-    env_file: ".env.dev"
-    container_name: pgdb
-    ports:
-      - "${DB_PORT:-5432}:5432"
+    container_name: unit-postgres
+    env_file: .env.prod
     volumes:
       - pg_data:/var/lib/postgresql
+    networks:
+      - unit-internal
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
       interval: 5s
       timeout: 5s
       retries: 5
 
   kafka:
     image: apache/kafka:4.3.0
-    env_file: ".env.dev"
+    container_name: unit-kafka
     hostname: kafka
-    ports:
-      - "9094:9094" 
+    env_file: .env.prod
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -33,58 +88,74 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_LOG_RETENTION_HOURS: 168
-      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
     volumes:
       - kafka_data:/var/lib/kafka/data
     networks:
       - logging
+      - unit-internal
+    restart: unless-stopped
 
   dragonfly:
-    image: "docker.dragonflydb.io/dragonflydb/dragonfly" # currently v1.39.0, I think
-    env_file: ".env.dev"
+    image: docker.dragonflydb.io/dragonflydb/dragonfly
+    container_name: unit-dragonfly
+    env_file: .env.prod
     ulimits:
       memlock: -1
-    ports:
-      - "${DRAGONFLY_PORT:-6379}:6379"
     volumes:
       - dragonfly_data:/data
-
+    networks:
+      - unit-internal
+    restart: unless-stopped
 
   vector:
-    image: timberio/vector:0.36.0-debian
-    volumes:
-      - ./vector.yaml:/etc/vector/vector.yaml:ro
+    image: timberio/vector:0.56.0-alpine
+    container_name: unit-vector
     command: --config /etc/vector/vector.yaml
     depends_on:
       - loki
+    volumes:
+      - ./vector.yaml:/etc/vector/vector.yaml:ro
     networks:
       - logging
+    restart: unless-stopped
 
   loki:
     image: grafana/loki:2.9.0
-    ports:
-      - "3100:3100"
-    command: -config.file=/etc/loki/local-config.yaml
+    container_name: unit-loki
+    command: -config.file=/etc/loki/loki-config.yaml
+    volumes:
+      - ./loki-config.yaml:/etc/loki/loki-config.yaml
+      - loki_data:/loki
     networks:
       - logging
+    restart: unless-stopped
 
-  
   grafana:
-    image: grafana/grafana:10.2.0
-    ports:
-      - "3000:3000"
-    environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+    image: grafana/grafana:13.1.0-ubuntu-slim
+    container_name: unit-grafana
+    env_file: .env.prod
     depends_on:
       - loki
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
     networks:
       - logging
+    restart: unless-stopped
 
 volumes:
   pg_data:
-  dragonfly_data:
   kafka_data:
+  dragonfly_data:
+  loki_data:
+  grafana_data:
 
 networks:
+  unit-internal:
+    driver: bridge
   logging:
     driver: bridge
