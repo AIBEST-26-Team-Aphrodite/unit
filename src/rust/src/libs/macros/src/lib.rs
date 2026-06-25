@@ -24,13 +24,21 @@ pub fn exn_error(attr: TokenStream, item: TokenStream) -> TokenStream {
     let mut input_fn = parse_macro_input!(item as ItemFn);
 
     let ctx_type = &args.ctx_type;
-    let original_block = input_fn.block;
 
+    let original_return_type = match &input_fn.sig.output {
+        syn::ReturnType::Type(_, ty) => quote::quote! { #ty },
+        syn::ReturnType::Default => quote::quote! { () },
+    };
+
+    let original_block = input_fn.block;
     let mut existing_ident = None;
 
     for input in input_fn.sig.inputs.iter() {
         if let syn::FnArg::Typed(pat_type) = input {
-            let type_string = quote::quote!(#pat_type.ty).to_string();
+            // BONUS BUG FIX HERE (See note below)
+            let ty = &pat_type.ty;
+            let type_string = quote::quote!(#ty).to_string();
+
             if type_string.contains(&quote::quote!(#ctx_type).to_string())
                 && let syn::Pat::Ident(pat_ident) = &*pat_type.pat
             {
@@ -58,7 +66,7 @@ pub fn exn_error(attr: TokenStream, item: TokenStream) -> TokenStream {
 
     input_fn.block = syn::parse_quote! {
         {
-            let res = async move #original_block .await;
+            let res: #original_return_type = async move #original_block .await;
 
             match res {
                 ::std::result::Result::Ok(val) => ::axum::response::IntoResponse::into_response(val),
