@@ -13,19 +13,19 @@ pub async fn jwt_headers_middleware(
     let claims = {
         let headers = request.headers();
         let sub = headers
-            .get("sub")
+            .get("X-Gateway-sub")
             .and_then(|h| h.to_str().ok())
             .and_then(|s| Uuid::parse_str(s).ok());
         let iat = headers
-            .get("iat")
+            .get("X-Gateway-iat")
             .and_then(|h| h.to_str().ok())
             .and_then(|s| s.parse::<i64>().ok());
         let exp = headers
-            .get("exp")
+            .get("X-Gateway-exp")
             .and_then(|h| h.to_str().ok())
             .and_then(|s| s.parse::<i64>().ok());
         let roles = headers
-            .get("roles")
+            .get("X-Gateway-roles")
             .and_then(|h| h.to_str().ok())
             .and_then(|s| serde_json::from_str::<Vec<String>>(s).ok());
 

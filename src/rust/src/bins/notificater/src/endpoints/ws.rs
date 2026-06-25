@@ -4,6 +4,7 @@ use axum::{
         State, WebSocketUpgrade,
         ws::{Message, WebSocket},
     },
+    response::Response,
 };
 use redis::AsyncCommands;
 use tokio::sync::mpsc::{self, Receiver};
@@ -19,7 +20,7 @@ use crate::AppState;
     path = "/",
     description = "This endpoint is a WS, it sends notifications aimed at the user",
     params(
-      ("sub" = String, Header, description = "the user_id"),
+      ("X-Gateway-sub" = String, Header, description = "the user_id"),
     ),
     tag = "Notifications"
 )]
@@ -29,7 +30,7 @@ pub async fn ws_handler(
     Extension(claims): Extension<JWTClaims>,
     Extension(logging_ctx): Extension<LoggingCTX>,
     ws: WebSocketUpgrade,
-) -> Result<Response, HttpError> {
+) -> exn::Result<Response, HttpError> {
     if state.connection_store.is_connected(&claims.sub) {
         exn::bail!(HttpError::BadRequest("user is already connected!".into()));
     }
