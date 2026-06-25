@@ -9,8 +9,8 @@ use std::time::Duration;
 use uuid::Uuid;
 
 #[derive(Deserialize, Serialize)]
-pub struct Notification {
-    pub hello: String,
+pub enum Notification {
+    RegistrationConfirmed(String),
 }
 
 #[derive(thiserror::Error, Debug)]

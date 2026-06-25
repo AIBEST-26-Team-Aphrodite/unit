@@ -114,35 +114,6 @@ pub async fn logging_middleware(
         addr,
     );
 
-    // let headers = request.headers();
-    // let sub = headers
-    //     .get("sub")
-    //     .and_then(|h| h.to_str().ok())
-    //     .and_then(|s| Uuid::parse_str(s).ok());
-    // let iat = headers
-    //     .get("iat")
-    //     .and_then(|h| h.to_str().ok())
-    //     .and_then(|s| s.parse::<i64>().ok());
-    // let exp = headers
-    //     .get("exp")
-    //     .and_then(|h| h.to_str().ok())
-    //     .and_then(|s| s.parse::<i64>().ok());
-    // let roles = headers
-    //     .get("roles")
-    //     .and_then(|h| h.to_str().ok())
-    //     .and_then(|s| serde_json::from_str::<Vec<String>>(s).ok());
-
-    // if let Some(user_id) = sub {
-    //     let claims = JWTClaims {
-    //         sub: user_id,
-    //         iat: iat.unwrap_or(0),
-    //         exp: exp.unwrap_or(0),
-    //         roles: roles.unwrap_or_default(),
-    //     };
-
-    //     logging_ctx.add_extra("jwt", claims);
-    // }
-
     request.extensions_mut().insert(logging_ctx.to_owned());
     log::debug!(ctx:serde = logging_ctx; "request start");
 

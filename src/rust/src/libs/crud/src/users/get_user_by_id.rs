@@ -3,7 +3,7 @@ use uuid::Uuid;
 
 use crate::tables::User;
 
-pub async fn get_user_by(
+pub async fn get_user_by_id(
     user_id: &Uuid,
     db_pool: &Pool<Postgres>,
 ) -> Result<Option<User>, sqlx::Error> {

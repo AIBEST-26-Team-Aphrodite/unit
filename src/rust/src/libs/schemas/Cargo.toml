@@ -4,7 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+unit_notifications = { workspace = true }
+
 serde = { workspace = true }
 email_address = { workspace = true }
 zeroize = { workspace = true }
 utoipa = { workspace = true } 
+chrono = { workspace = true }
+uuid = { workspace = true }

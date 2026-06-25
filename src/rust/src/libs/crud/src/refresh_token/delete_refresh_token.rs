@@ -1,7 +1,7 @@
 use sqlx::{Pool, Postgres};
 
 pub async fn delete_refresh_token(
-    refresh_token: &String,
+    refresh_token: &str,
     db_pool: &Pool<Postgres>,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
