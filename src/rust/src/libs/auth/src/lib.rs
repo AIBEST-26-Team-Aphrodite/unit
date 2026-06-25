@@ -1,8 +1,5 @@
 use chrono::DateTime;
 use chrono::Duration;
-use serde::Deserialize;
-use serde::Serialize;
-use std::str::FromStr;
 
 mod jwt_claims;
 use chrono::Utc;
@@ -28,36 +25,8 @@ pub const MAX_NAME_LENGTH: usize = 25;
 pub const MIN_PASSWORD_LENGTH: usize = 5;
 pub const MAX_PASSWORD_LENGTH: usize = 64;
 
-#[derive(Serialize, Deserialize, Debug, PartialEq, Clone)]
-#[serde(rename_all = "lowercase")]
-pub enum Role {
-    Student,
-    Organizer,
-    Admin,
-}
-
-impl Role {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Role::Student => "student",
-            Role::Organizer => "organizer",
-            Role::Admin => "admin",
-        }
-    }
-}
-
-impl FromStr for Role {
-    type Err = String;
-
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.to_lowercase().as_str() {
-            "student" => Ok(Role::Student),
-            "organizer" => Ok(Role::Organizer),
-            "admin" => Ok(Role::Admin),
-            _ => Err(format!("Unknown role: {}", s)),
-        }
-    }
-}
+pub const ORGANIZER: &str = "organizer";
+pub const STUDENT: &str = "student";
 
 #[derive(Debug)]
 pub struct KeyPair {

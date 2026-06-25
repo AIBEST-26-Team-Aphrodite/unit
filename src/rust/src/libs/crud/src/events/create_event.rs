@@ -10,7 +10,7 @@ pub struct CreateEventInput<'a> {
     pub starts_at: &'a DateTime<Utc>,
     pub end_at: &'a DateTime<Utc>,
     pub capacity: u32,
-    pub location_or_url: &'a String,
+    pub location_or_url: Option<&'a str>,
 }
 
 pub async fn create_event(
