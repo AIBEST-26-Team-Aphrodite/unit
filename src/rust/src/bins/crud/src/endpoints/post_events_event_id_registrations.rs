@@ -19,7 +19,7 @@ use unit_middleware::logging_middleware::LoggingCTX;
 use unit_notifications::{Notification, send_notification};
 use uuid::Uuid;
 
-use unit_schemas::crud::post_events_event_id_registrations::Res;
+use unit_schemas::crud::post_events_event_id_registrations::{Res, ResStatus};
 
 #[utoipa::path(
     post,
@@ -93,8 +93,12 @@ pub async fn post_events_event_id_registrations(
 
             log::info!(ctx:serde = logging_ctx; "Sent confirmation notification to user {}", claims.sub);
 
-            Ok(Json(Res::Confirmed))
+            Ok(Json(Res {
+                status: ResStatus::Confirmed,
+            }))
         }
-        RegistrationStatus::Waitlisted => Ok(Json(Res::Waitlisted)),
+        RegistrationStatus::Waitlisted => Ok(Json(Res {
+            status: ResStatus::Waitlisted,
+        })),
     }
 }
