@@ -25,6 +25,9 @@ pub const MAX_NAME_LENGTH: usize = 25;
 pub const MIN_PASSWORD_LENGTH: usize = 5;
 pub const MAX_PASSWORD_LENGTH: usize = 64;
 
+pub const ORGANIZER: &str = "organizer";
+pub const STUDENT: &str = "student";
+
 #[derive(Debug)]
 pub struct KeyPair {
     pub private_key: Box<[u8]>,

@@ -21,7 +21,7 @@ use unit_schemas::auth::post_refresh::{Req, Res};
 pub async fn post_refresh(
     State(state): State<AppState>,
     Json(req): Json<Req>,
-) -> Result<Json<Res>, HttpError> {
+) -> exn::Result<Json<Res>, HttpError> {
     let token_data = get_refresh_token_data(&req.refresh_token, &state.db_pool)
         .await
         .or_raise(|| HttpError::Internal("db error".into()))?;
