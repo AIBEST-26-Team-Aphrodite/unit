@@ -38,6 +38,9 @@ use get_registrations_me::get_registrations_me;
 pub mod get_events_event_id_registrations;
 pub use get_events_event_id_registrations::get_events_event_id_registrations;
 
+pub mod get_events_event_id_waitlist;
+use get_events_event_id_waitlist::get_events_event_id_waitlist;
+
 pub fn endpoints(state: &AppState) -> Router<AppState> {
     Router::new()
         .route("/events", post(post_events))
@@ -64,6 +67,10 @@ pub fn endpoints(state: &AppState) -> Router<AppState> {
         .route(
             "/events/{event_id}/registrations",
             get(get_events_event_id_registrations),
+        )
+        .route(
+            "/events/{event_id}/waitlist",
+            get(get_events_event_id_waitlist),
         )
         .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
 }

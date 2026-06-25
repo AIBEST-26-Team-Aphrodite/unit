@@ -2,7 +2,7 @@ pub mod delete_registrations_registration_id;
 pub mod get_events;
 pub mod get_events_event_id;
 pub mod get_events_event_id_registrations;
-// pub mod get_events_event_id_waitlist;
+pub mod get_events_event_id_waitlist;
 pub mod get_registrations_me;
 pub mod post_events;
 pub mod post_events_event_id_cancel;
