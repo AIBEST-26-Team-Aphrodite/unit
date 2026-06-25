@@ -14,9 +14,13 @@ use post_events::post_events;
 pub mod get_events;
 use get_events::get_events;
 
+pub mod get_events_event_id;
+use get_events_event_id::get_events_event_id;
+
 pub fn endpoints(state: &AppState) -> Router<AppState> {
     Router::new()
         .route("/events", post(post_events))
         .route("/events", get(get_events))
+        .route("/events/{event_id}", get(get_events_event_id))
         .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
 }

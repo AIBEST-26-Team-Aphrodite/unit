@@ -22,7 +22,7 @@ pub struct EventWithMetrics {
 pub async fn get_event_with_metrics_by_id(
     event_id: &Uuid,
     db_pool: &Pool<Postgres>,
-) -> Result<EventWithMetrics, sqlx::Error> {
+) -> Result<Option<EventWithMetrics>, sqlx::Error> {
     let event = sqlx::query_as!(
         EventWithMetrics,
         r#"
@@ -38,7 +38,7 @@ pub async fn get_event_with_metrics_by_id(
         "#,
         event_id
     )
-    .fetch_one(db_pool)
+    .fetch_optional(db_pool)
     .await?;
 
     Ok(event)
