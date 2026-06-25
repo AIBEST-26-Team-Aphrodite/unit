@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO refresh_tokens\n            (id, roles, refresh_token, user_id, expires_at)\n            VALUES ($1, $2, $3, $4, $5)\n        ;\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "VarcharArray",
+        "Varchar",
+        "Uuid",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c76b1f43307dabb72fe8163925bda3865d927939f041a822a2ff87ea24c250c1"
+}
