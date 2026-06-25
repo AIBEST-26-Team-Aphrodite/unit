@@ -15,6 +15,10 @@ impl ConnectionStore {
         }
     }
 
+    pub fn is_connected(&self, user_id: &Uuid) -> bool {
+        self.map.contains_key(user_id)
+    }
+
     pub fn connect(&self, user_id: Uuid, sender: NotificationSender) {
         self.map.insert(user_id, sender);
     }
