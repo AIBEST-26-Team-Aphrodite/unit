@@ -8,6 +8,7 @@ edition = "2024"
 unit_init = { workspace = true }
 unit_crud = { workspace = true }
 unit_auth = { workspace = true }
+unit_notifications = { workspace = true }
 unit_http_error = { workspace = true }
 unit_middleware = { workspace = true }
 unit_macros = { workspace = true }

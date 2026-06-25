@@ -440,6 +440,7 @@ dependencies = [
  "unit_init",
  "unit_macros",
  "unit_middleware",
+ "unit_notifications",
  "unit_schemas",
  "utoipa",
  "utoipa-swagger-ui",

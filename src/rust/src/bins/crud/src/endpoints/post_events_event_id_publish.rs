@@ -41,11 +41,11 @@ pub async fn post_events_event_id_publish(
         ));
     }
 
-    let is_updated = publish_event(&event_id, &claims.sub, &state.db_pool)
+    if publish_event(&event_id, &claims.sub, &state.db_pool)
         .await
-        .or_raise(|| HttpError::Internal("db error".into()))?;
-
-    if is_updated.is_none() {
+        .or_raise(|| HttpError::Internal("db error".into()))?
+        .is_none()
+    {
         bail!(HttpError::NotFound(
             "Event not found, unauthorized, or it is already published".into()
         ));

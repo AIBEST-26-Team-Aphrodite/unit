@@ -56,9 +56,13 @@ pub async fn put_events_event_id(
         location_or_url: req.location_or_url.as_deref(),
     };
 
-    update_event_draft(input, &state.db_pool)
+    if update_event_draft(input, &state.db_pool)
         .await
-        .or_raise(|| HttpError::Internal("db error".into()))?;
+        .or_raise(|| HttpError::Internal("db error".into()))?
+        .is_none()
+    {
+        bail!(HttpError::BadRequest("No such event".into(),));
+    };
 
     log::info!(ctx:serde = logging_ctx; "put patched events with id: {event_id}");
     Ok(Json(Res {}))
