@@ -18,9 +18,7 @@ use unit_schemas::crud::put_events_event_id::{Req, Res};
     path = "/events/{event_id}",
     request_body = Req,
     responses(
-        (status = 200, description = "Event updated successfully"),
-        (status = 403, description = "Forbidden: User is not an organizer"),
-        (status = 404, description = "Event not found, not owned by you, or no longer in DRAFT status"),
+        (status = 200, body = Res, description = "Event updated successfully"),
     ),
     params(
         ("event_id" = Uuid, Path, description = "The unique identifier of the event to update"),

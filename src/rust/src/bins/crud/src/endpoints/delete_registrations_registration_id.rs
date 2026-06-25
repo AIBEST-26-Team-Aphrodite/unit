@@ -18,8 +18,7 @@ use unit_schemas::crud::delete_registrations_registration_id::Res;
     delete,
     path = "/registrations/{registration_id}",
     responses(
-        (status = 204, description = "Registration successfully cancelled"),
-        (status = 400, description = "Registration not found or unauthorized"),
+        (status = 200, body = Res, description = "Registration successfully cancelled"),
     ),
     params(
         ("registration_id" = Uuid, Path, description = "The unique identifier of the registration to cancel"),
