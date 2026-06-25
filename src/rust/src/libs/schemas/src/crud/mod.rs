@@ -8,4 +8,4 @@ pub mod post_events;
 // pub mod post_events_event_id_cancel;
 // pub mod post_events_event_id_publish;
 // pub mod post_events_event_id_registrations;
-// pub mod put_events_event_id;
+pub mod put_events_event_id;

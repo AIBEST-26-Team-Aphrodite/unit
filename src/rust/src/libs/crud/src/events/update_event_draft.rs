@@ -16,8 +16,8 @@ pub struct UpdateEventDriftInput<'a> {
 pub async fn update_event_draft(
     input: UpdateEventDriftInput<'_>,
     db_pool: &Pool<Postgres>,
-) -> Result<(), sqlx::Error> {
-    sqlx::query!(
+) -> Result<Option<()>, sqlx::Error> {
+    let result = sqlx::query!(
         r#"
             UPDATE events 
             SET title = $1, description = $2, starts_at = $3, ends_at = $4, capacity = $5, location_or_url = $6, updated_at = NOW()
@@ -35,5 +35,8 @@ pub async fn update_event_draft(
     .execute(db_pool)
     .await?;
 
-    Ok(())
+    match result.rows_affected() {
+        0 => Ok(None),
+        _ => Ok(Some(())),
+    }
 }
