@@ -30,7 +30,7 @@ use unit_schemas::auth::post_login::{Req, Res};
 pub async fn post_login(
     State(state): State<AppState>,
     Json(req): Json<Req>,
-) -> Result<Json<Res>, HttpError> {
+) -> exn::Result<Json<Res>, HttpError> {
     if !(MIN_EMAIL_LENGTH..=MAX_EMAIL_LENGTH).contains(&req.email.as_str().len()) {
         bail!(HttpError::BadRequest(format!(
             "Email should be between {MIN_EMAIL_LENGTH} and {MAX_EMAIL_LENGTH}"
@@ -61,7 +61,7 @@ pub async fn post_login(
     let jwt = sign_jwt(&state.ec_key_pair.private_key, claims)
         .or_raise(|| HttpError::Internal("jwt error".into()))?;
 
-    Ok(Json(Res {
+    exn::Ok(Json(Res {
         refresh_token,
         access_token: jwt,
     }))
