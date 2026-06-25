@@ -10,7 +10,7 @@ use unit_http_error::HttpError;
 use unit_macros::exn_error;
 use unit_middleware::logging_middleware::LoggingCTX;
 
-use unit_schemas::crud::get_events::{EventItem, Res};
+use unit_schemas::crud::get_events::{Res, ResEvent};
 
 #[utoipa::path(
     get,
@@ -45,7 +45,7 @@ pub async fn get_events(
 
     let events = db_events
         .into_iter()
-        .map(|e| EventItem {
+        .map(|e| ResEvent {
             id: e.id,
             organizer_id: e.organizer_id,
             title: e.title,

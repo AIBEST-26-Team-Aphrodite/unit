@@ -13,7 +13,7 @@ use unit_schemas::crud::get_registrations_me::{Res, ResRegistration};
     get,
     path = "/registrations/me",
     responses(
-        (status = 200, description = "Registrations successfully sent"),
+        (status = 200, body = Res, description = "Registrations successfully sent"),
     ),
     params(
         ("X-Gateway-sub" = Uuid, Header, description = "the user id"),

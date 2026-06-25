@@ -6,11 +6,12 @@ use uuid::Uuid;
 #[derive(Serialize, Deserialize, ToSchema, Debug)]
 #[schema(as = Get::Events::Res)]
 pub struct Res {
-    pub events: Vec<EventItem>,
+    pub events: Vec<ResEvent>,
 }
 
 #[derive(Serialize, Deserialize, ToSchema, Debug)]
-pub struct EventItem {
+#[schema(as = Get::Events::Res::Event)]
+pub struct ResEvent {
     pub id: Uuid,
     pub organizer_id: Uuid,
     pub title: String,

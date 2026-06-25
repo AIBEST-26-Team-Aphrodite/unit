@@ -1,1 +1,57 @@
+use crate::AppState;
+use axum::{
+    Extension, Json,
+    extract::{Path, State},
+};
+use exn::{ResultExt, bail};
+use unit_auth::{JWTClaims, ORGANIZER};
+use unit_crud::registrations::get_event_registrations::get_confirmed_registrations;
+use unit_http_error::HttpError;
+use unit_macros::exn_error;
+use unit_middleware::logging_middleware::LoggingCTX;
 
+use unit_schemas::crud::get_events_event_id_registrations::{Res, ResRegistration};
+use uuid::Uuid;
+
+#[utoipa::path(
+    get,
+    path = "/events/{event_id}/registrations",
+    responses(
+        (status = 200, body = Res, description = "Registrations successfully sent"),
+    ),
+    params(
+        ("event_id" = Uuid, Path, description = "The unique identifier of the event"),
+        ("X-Gateway-sub" = Uuid, Header, description = "the user id"),
+        ("X-Gateway-roles" = String, Header, description = "the user roles (JSON array string)", example = "[\"organizer\"]"),
+    ),
+    description = "Get confimed list",
+    tag = "Registrations", 
+)]
+#[exn_error(LoggingCTX)]
+pub async fn get_events_event_id_registrations(
+    Path(event_id): Path<Uuid>,
+    State(state): State<AppState>,
+    Extension(claims): Extension<JWTClaims>,
+    Extension(logging_ctx): Extension<LoggingCTX>,
+) -> exn::Result<Json<Res>, HttpError> {
+    if !claims.roles.iter().any(|role| role == ORGANIZER) {
+        bail!(HttpError::Unauthorized("User is not an organizer!".into()));
+    }
+    let organizer_id = claims.sub;
+
+    let registrations = get_confirmed_registrations(&event_id, &organizer_id, &state.db_pool)
+        .await
+        .or_raise(|| HttpError::Internal("db error".into()))?
+        .into_iter()
+        .map(|e| ResRegistration {
+            registration_id: e.registration_id,
+            user_id: e.user_id,
+            name: e.name,
+            email: e.email,
+            created_at: e.created_at,
+        })
+        .collect();
+
+    log::info!(ctx:serde = logging_ctx; "registrations me");
+    Ok(Json(Res { registrations }))
+}
