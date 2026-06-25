@@ -76,7 +76,7 @@ pub struct EnvVars {
     // kafka
     #[envconfig(from = "KAFKA_PORT", default = "9092")]
     pub kafka_port: u16,
-    #[envconfig(from = "KAFKA_DNS")]
+    #[envconfig(from = "KAFKA_DNS", default = "kafka")]
     pub kafka_dns: String,
     #[envconfig(from = "KAFKA_MESSAGE_TIMEOUT_MS", default = "5000")]
     pub kafka_message_timeout_ms: u64,

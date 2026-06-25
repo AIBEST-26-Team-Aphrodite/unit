@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                refresh_tokens.refresh_token,\n                refresh_tokens.roles,\n                refresh_tokens.created_at AS refresh_token_creation_date,\n                users.email,\n                users.id AS user_id,\n                users.created_at AS user_creation_date\n            FROM\n                refresh_tokens\n            INNER JOIN users ON\n                refresh_tokens.user_id = users.id\n            WHERE \n                refresh_token = $1\n                AND refresh_tokens.expires_at > NOW(); \n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "refresh_token",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "refresh_tokens",
+            "name": "refresh_token"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "roles",
+        "type_info": "VarcharArray",
+        "origin": {
+          "Table": {
+            "table": "refresh_tokens",
+            "name": "roles"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "refresh_token_creation_date",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "refresh_tokens",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "email",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "user_creation_date",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "03ae76c6a087c1936953a84453558e294114e13f8e8f5f0174e836dbfd994e00"
+}
