@@ -21,6 +21,7 @@ use crate::{api_docs::ApiDoc, endpoints::get_ping::get_ping};
 pub mod api_docs;
 
 pub struct AppStateInner {
+    pub env: &'static EnvVars,
     pub db_pool: Pool<Postgres>,
     pub kafka_producer: FutureProducer,
 }
@@ -64,6 +65,8 @@ pub struct EnvVars {
     pub kafka_message_timeout_ms: u64,
     #[envconfig(from = "KAFKA_AUTH_LOGS_TOPIC", default = "auth_logs")]
     pub kafka_auth_logs_topic: String,
+    #[envconfig(from = "KAFKA_NOTIFICATIONS_TOPIC", default = "notifications")]
+    pub kafka_notifications_topic: String,
 
     // Postgres
     #[envconfig(from = "POSTGRES_USER")]
@@ -112,6 +115,7 @@ async fn main() {
     let state = AppState::new(AppStateInner {
         db_pool,
         kafka_producer,
+        env,
     });
 
     let listener = {

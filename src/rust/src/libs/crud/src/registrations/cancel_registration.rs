@@ -1,11 +1,13 @@
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 
+/// the first Option represents if at all a row of registrations has been updated
+/// the second Option represents if a new user has been confirmed and what is their id
 pub async fn cancel_registration(
     registration_id: &Uuid,
     user_id: &Uuid,
     db_pool: &Pool<Postgres>,
-) -> Result<(), sqlx::Error> {
+) -> Result<Option<Option<Uuid>>, sqlx::Error> {
     let mut tx = db_pool.begin().await?;
 
     let canceled_reg = sqlx::query!(
@@ -17,12 +19,16 @@ pub async fn cancel_registration(
         registration_id,
         user_id
     )
-    .fetch_one(&mut *tx)
+    .fetch_optional(&mut *tx)
     .await?;
+
+    let Some(canceled_reg) = canceled_reg else {
+        return Ok(None);
+    };
 
     let next_in_line = sqlx::query!(
         r#"
-            SELECT id FROM registrations 
+            SELECT id, user_id FROM registrations 
             WHERE event_id = $1 AND status = 'WAITLISTED' 
             ORDER BY created_at ASC 
             LIMIT 1 FOR UPDATE;
@@ -32,19 +38,24 @@ pub async fn cancel_registration(
     .fetch_optional(&mut *tx)
     .await?;
 
-    if let Some(promoted_reg) = next_in_line {
-        sqlx::query!(
-            r#"
+    let promoted_user_id = match next_in_line {
+        Some(promoted_reg) => {
+            sqlx::query!(
+                r#"
                 UPDATE registrations SET status = 'CONFIRMED', updated_at = NOW() 
                 WHERE id = $1;
             "#,
-            promoted_reg.id
-        )
-        .execute(&mut *tx)
-        .await?;
-    }
+                promoted_reg.id
+            )
+            .execute(&mut *tx)
+            .await?;
+
+            Some(promoted_reg.user_id)
+        }
+        None => None,
+    };
 
     tx.commit().await?;
 
-    Ok(())
+    Ok(Some(promoted_user_id))
 }

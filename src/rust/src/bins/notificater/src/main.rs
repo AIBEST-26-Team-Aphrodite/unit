@@ -115,9 +115,7 @@ async fn main() {
         &kafka_producer,
         &env.kafka_notifications_topic,
         Uuid::from_str("17138e87-d5bd-470c-b142-a8631306dc7e").unwrap(),
-        Notification {
-            hello: "world".into(),
-        },
+        Notification::RegistrationConfirmed("you are lucky :)".into()),
     )
     .await
     .unwrap();

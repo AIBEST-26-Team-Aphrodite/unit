@@ -37,15 +37,15 @@ pub async fn post_events_event_id_cancel(
     let is_organizer = claims.roles.iter().any(|role| role == ORGANIZER);
     if !is_organizer {
         bail!(HttpError::Forbidden(
-            "Only organizers can publish events".into()
+            "Only organizers can cancel events".into()
         ));
     }
 
-    let is_updated = cancel_event(&event_id, &claims.sub, &state.db_pool)
+    if cancel_event(&event_id, &claims.sub, &state.db_pool)
         .await
-        .or_raise(|| HttpError::Internal("db error".into()))?;
-
-    if is_updated.is_none() {
+        .or_raise(|| HttpError::Internal("db error".into()))?
+        .is_none()
+    {
         bail!(HttpError::NotFound(
             "Event not found, unauthorized, or it is already published".into()
         ));

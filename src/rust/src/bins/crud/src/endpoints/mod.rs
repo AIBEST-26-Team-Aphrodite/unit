@@ -2,7 +2,7 @@ use crate::AppState;
 use axum::{
     Router,
     middleware::from_fn_with_state,
-    routing::{get, post, put},
+    routing::{delete, get, post, put},
 };
 use unit_middleware::jwt_headers_middleware::jwt_headers_middleware;
 
@@ -26,6 +26,12 @@ use post_events_event_id_publish::post_events_event_id_publish;
 pub mod post_events_event_id_cancel;
 use post_events_event_id_cancel::post_events_event_id_cancel;
 
+pub mod post_events_event_id_registrations;
+use post_events_event_id_registrations::post_events_event_id_registrations;
+
+pub mod delete_registrations_registration_id;
+use delete_registrations_registration_id::delete_registrations_registration_id;
+
 pub fn endpoints(state: &AppState) -> Router<AppState> {
     Router::new()
         .route("/events", post(post_events))
@@ -39,6 +45,14 @@ pub fn endpoints(state: &AppState) -> Router<AppState> {
         .route(
             "/events/{event_id}/cancel",
             post(post_events_event_id_cancel),
+        )
+        .route(
+            "/events/{event_id}/registrations",
+            post(post_events_event_id_registrations),
+        )
+        .route(
+            "/registrations/{registration_id}",
+            delete(delete_registrations_registration_id),
         )
         .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
 }
