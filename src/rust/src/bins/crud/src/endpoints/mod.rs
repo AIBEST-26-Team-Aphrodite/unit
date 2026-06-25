@@ -20,11 +20,25 @@ use get_events_event_id::get_events_event_id;
 pub mod put_events_event_id;
 use put_events_event_id::put_events_event_id;
 
+pub mod post_events_event_id_publish;
+use post_events_event_id_publish::post_events_event_id_publish;
+
+pub mod post_events_event_id_cancel;
+use post_events_event_id_cancel::post_events_event_id_cancel;
+
 pub fn endpoints(state: &AppState) -> Router<AppState> {
     Router::new()
         .route("/events", post(post_events))
         .route("/events", get(get_events))
         .route("/events/{event_id}", get(get_events_event_id))
         .route("/events/{event_id}", put(put_events_event_id))
+        .route(
+            "/events/{event_id}/publish",
+            post(post_events_event_id_publish),
+        )
+        .route(
+            "/events/{event_id}/cancel",
+            post(post_events_event_id_cancel),
+        )
         .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
 }
