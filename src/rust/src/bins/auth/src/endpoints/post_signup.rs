@@ -2,7 +2,8 @@ use axum::{Json, extract::State};
 use exn::{ResultExt, bail};
 use unit_auth::{
     JWT_LIFETIME, JWTClaims, MAX_EMAIL_LENGTH, MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH,
-    MIN_EMAIL_LENGTH, MIN_NAME_LENGTH, MIN_PASSWORD_LENGTH, REFRESH_TOKEN_LIFETIME, jwt::sign_jwt,
+    MIN_EMAIL_LENGTH, MIN_NAME_LENGTH, MIN_PASSWORD_LENGTH, REFRESH_TOKEN_LIFETIME, STUDENT,
+    jwt::sign_jwt,
 };
 use unit_crud::{
     refresh_token::create_refresh_token::create_refresh_token,
@@ -53,7 +54,7 @@ pub async fn post_signup(
         bail!(HttpError::Conflict("Account already exists".to_string()));
     }
 
-    let roles: [String; 1] = [String::from("student")];
+    let roles: [String; 1] = [STUDENT.to_owned()];
     let user_id = create_user(
         &req.email,
         &req.name,
