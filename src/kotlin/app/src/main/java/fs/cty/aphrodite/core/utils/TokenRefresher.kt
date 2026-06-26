@@ -7,7 +7,7 @@ import fs.cty.aphrodite.core.api.services.AuthService
 import fs.cty.aphrodite.core.api.storage.TokenRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -29,7 +29,7 @@ class TokenRefresherImpl(
     private val tokenRepository: TokenRepository,
     private val json: Json
 ) : TokenRefresher {
-    private val rawClient = HttpClient(CIO) {
+    private val rawClient = HttpClient(OkHttp) {
         install(ContentNegotiation) { json(json) }
     }
 

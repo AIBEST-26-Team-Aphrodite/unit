@@ -21,7 +21,7 @@ class AuthService(
     private val tokenRefresher: TokenRefresher
 ) {
     companion object {
-        const val BASE_URL = "http://voyager-a1600.lan:6565"
+        const val BASE_URL = "https://unit.ate6.org"
     }
 
     suspend fun register(credentials: RegisterRequest): Result<AuthResponse> =
