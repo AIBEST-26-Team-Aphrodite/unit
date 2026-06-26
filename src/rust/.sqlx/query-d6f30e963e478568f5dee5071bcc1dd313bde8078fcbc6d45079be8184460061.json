@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                UPDATE registrations SET status = 'CONFIRMED', updated_at = NOW() \n                WHERE id = $1;\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d6f30e963e478568f5dee5071bcc1dd313bde8078fcbc6d45079be8184460061"
+}

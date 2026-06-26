@@ -54,6 +54,26 @@ services:
       - unit-internal
     restart: unless-stopped
 
+  crud:
+    build:
+      context: src/rust
+      dockerfile: services.Dockerfile
+      target: runtime-crud
+    container_name: unit-crud-service
+    env_file: .env.prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${UNIT_CRUD_PORT:-15353}:${UNIT_CRUD_PORT:-15353}"
+    networks:
+      - unit-internal
+    restart: unless-stopped
+      
   postgres:
     image: postgres:18.4-alpine
     container_name: unit-postgres

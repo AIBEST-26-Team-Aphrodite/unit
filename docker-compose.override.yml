@@ -8,6 +8,9 @@ services:
   notificater:
     env_file: .env.dev
 
+  crud:
+    env_file: .env.dev
+
   postgres:
     env_file: .env.dev
     ports:

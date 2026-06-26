@@ -18,7 +18,7 @@ COPY . .
 COPY --from=cacher /app/target target
 COPY --from=cacher /usr/local/cargo /usr/local/cargo
 ENV SQLX_OFFLINE=true
-RUN cargo build --release --bin auth --bin notificater
+RUN cargo build --release --bin auth --bin notificater --bin crud
 
 FROM alpine:3.24 AS runtime
 WORKDIR /app
@@ -33,3 +33,8 @@ FROM runtime AS runtime-notificater
 WORKDIR /app
 COPY --from=builder /app/target/release/notificater /app/notificater
 CMD ["./notificater"]
+
+FROM runtime AS runtime-crud
+WORKDIR /app
+COPY --from=builder /app/target/release/crud /app/crud
+CMD [ "./crud" ]
