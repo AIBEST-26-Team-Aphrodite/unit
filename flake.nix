@@ -10,10 +10,6 @@
       url = "github:oxalica/rust-overlay";
       inputs = {nixpkgs.follows = "nixpkgs";};
     };
-    go-overlay = {
-      url = "github:purpleclay/go-overlay";
-      inputs = {nixpkgs.follows = "nixpkgs";};
-    };
   };
 
   nixConfig = {
