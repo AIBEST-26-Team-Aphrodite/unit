@@ -1,28 +1,30 @@
 services:
-  migrate:
-    env_file: .env.dev
+  # migrate:
+    # env_file: .env.dev
 
   auth:
-    env_file: .env.dev
+    # env_file: .env.dev
+    ports:
+      - "${UNIT_AUTH_PORT:-6565}:6565"
 
-  notificater:
-    env_file: .env.dev
+  # notificater:
+    # env_file: .env.dev
 
-  crud:
-    env_file: .env.dev
+  # crud:
+    # env_file: .env.dev
 
   postgres:
-    env_file: .env.dev
+    # env_file: .env.dev
     ports:
       - "${DB_PORT:-5432}:5432"
 
   kafka:
-    env_file: .env.dev
+    # env_file: .env.dev
     ports:
       - "${KAFKA_PORT:-9094}:9094"
 
   dragonfly:
-    env_file: .env.dev
+    # env_file: .env.dev
     ports:
       - "${DRAGONFLY_PORT:-6379}:6379"
 
@@ -30,5 +32,18 @@ services:
     ports:
       - "${LOKI_PORT:-3100}:3100"
 
-  grafana:
-    env_file: .env.dev
+
+  servo:
+    image: servo-server:latest
+    volumes:
+      - ./Servo.toml:/Servo.toml
+    # env_file:
+    #   - ./.env.dev
+    ports:
+      - "21212:21212"
+    networks:
+      - gateway
+    restart: unless-stopped
+
+  # grafana:
+    # env_file: .env.dev

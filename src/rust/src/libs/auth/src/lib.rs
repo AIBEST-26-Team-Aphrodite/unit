@@ -5,7 +5,7 @@ mod jwt_claims;
 use chrono::Utc;
 pub use jwt_claims::JWTClaims;
 
-pub mod ec_key_pair_generator;
+pub mod rsa_key_pair_generator;
 
 pub mod jwt;
 

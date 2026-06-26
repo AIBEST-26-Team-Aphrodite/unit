@@ -12,9 +12,10 @@ pub enum SignError {
 }
 
 pub fn sign_jwt(private_key_pem: &[u8], claims: JWTClaims) -> Result<String, SignError> {
-    let header = Header::new(Algorithm::ES256);
+    let header = Header::new(Algorithm::RS256);
+
     let encoding_key =
-        EncodingKey::from_ec_pem(private_key_pem).or_raise(|| SignError::InvalidPrivateKey)?;
+        EncodingKey::from_rsa_pem(private_key_pem).or_raise(|| SignError::InvalidPrivateKey)?;
 
     encode(&header, &claims, &encoding_key).or_raise(|| SignError::Sign)
 }
@@ -30,9 +31,9 @@ pub enum VerifyError {
 
 pub fn verify_jwt(public_key_pem: &[u8], token: &str) -> Result<JWTClaims, VerifyError> {
     let decoding_key =
-        DecodingKey::from_ec_pem(public_key_pem).or_raise(|| VerifyError::InvalidPublicKey)?;
+        DecodingKey::from_rsa_pem(public_key_pem).or_raise(|| VerifyError::InvalidPublicKey)?;
 
-    let validation = Validation::new(Algorithm::ES256);
+    let validation = Validation::new(Algorithm::RS256);
     // validation.validate_exp = true;
 
     let token_data =
