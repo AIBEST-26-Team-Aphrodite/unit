@@ -1,6 +1,5 @@
 package fs.cty.aphrodite.features.auth.ui
 
-import android.util.Patterns
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -9,32 +8,78 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fs.cty.aphrodite.R
-import fs.cty.aphrodite.core.ui.elements.PasswordRequirement
+import fs.cty.aphrodite.core.ui.elements.AphroditeButton
+import fs.cty.aphrodite.core.ui.elements.AphroditeHeader
+import fs.cty.aphrodite.core.ui.elements.AphroditeTextField
+import fs.cty.aphrodite.core.ui.theme.Gold
+import fs.cty.aphrodite.core.ui.theme.Mist
+import fs.cty.aphrodite.core.ui.theme.PlumSecondary
+import fs.cty.aphrodite.core.ui.theme.RosePrimary
 import fs.cty.aphrodite.features.auth.data.AuthMode
 import fs.cty.aphrodite.features.auth.data.AuthState
+
+@Composable
+private fun PasswordRequirementRow(
+    label: String,
+    isMet: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val tint = if (isMet) Gold else Mist
+
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            painter = painterResource(if (isMet) R.drawable.ic_round_checkmark else R.drawable.ic_round_x),
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(16.dp)
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = tint
+        )
+    }
+}
 
 @Composable
 fun AuthScreen(
@@ -53,8 +98,7 @@ fun AuthScreen(
     val confirmPasswordText = state.confirmPassword.orEmpty()
 
     val isNameValid = nameText.isNotEmpty()
-
-    val isEmailValid = Patterns.EMAIL_ADDRESS.matcher(emailText).matches()
+    val isEmailValid = android.util.Patterns.EMAIL_ADDRESS.matcher(emailText).matches()
     val shouldShowEmailError = emailText.isNotEmpty() && !isEmailValid
 
     val hasMinLength = passwordText.length >= 10
@@ -69,142 +113,231 @@ fun AuthScreen(
 
     val isFormValid = when (state.authMode) {
         AuthMode.Login -> emailText.isNotEmpty() && passwordText.isNotEmpty()
-        AuthMode.Register -> isNameValid && isEmailValid && isPasswordValid && confirmPasswordText.isNotEmpty() && isConfirmPasswordValid
+        AuthMode.Register -> isNameValid && isEmailValid && isPasswordValid
+                && confirmPasswordText.isNotEmpty() && isConfirmPasswordValid
     }
+
+    val emailFocus = remember { FocusRequester() }
+    val passwordFocus = remember { FocusRequester() }
+    val confirmPasswordFocus = remember { FocusRequester() }
+
+    val nameBIVR = remember { BringIntoViewRequester() }
+    val emailBIVR = remember { BringIntoViewRequester() }
+    val passwordBIVR = remember { BringIntoViewRequester() }
+    val confirmPasswordBIVR = remember { BringIntoViewRequester() }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(
+                start = 24.dp,
+                end = 24.dp,
+                top = 48.dp,
+                bottom = 24.dp
+            )
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = stringResource(if (isRegister) R.string.sign_up else R.string.sign_in),
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = 24.dp)
+        // header
+        AphroditeHeader(
+            modifier = Modifier.padding(bottom = 32.dp)
         )
 
-        AnimatedVisibility(
-            visible = isRegister,
-            enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-            exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
-        ) {
-            OutlinedTextField(
-                value = nameText,
-                onValueChange = onNameChanged,
-                label = { Text(stringResource(R.string.name)) },
-                isError = !isNameValid,
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp)
-            )
-        }
-
-        OutlinedTextField(
-            value = emailText,
-            onValueChange = onEmailChanged,
-            label = { Text(stringResource(R.string.email)) },
-            isError = shouldShowEmailError,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            supportingText = if (shouldShowEmailError) {
-                { Text(stringResource(R.string.invalid_email)) }
-            } else null,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp)
-        )
-
-        OutlinedTextField(
-            value = passwordText,
-            onValueChange = onPasswordChanged,
-            label = { Text(stringResource(R.string.password)) },
-            visualTransformation = PasswordVisualTransformation(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 12.dp)
-        )
-
-        AnimatedVisibility(
-            visible = isRegister && passwordText.isNotEmpty(),
-            enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-            exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant) // was hard-coded hex
-                    .padding(12.dp)
-                    .padding(bottom = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PasswordRequirement(stringResource(R.string.min_length), hasMinLength)
-                PasswordRequirement(stringResource(R.string.uppercase), hasUppercase)
-                PasswordRequirement(stringResource(R.string.lowercase), hasLowercase)
-                PasswordRequirement(stringResource(R.string.digit), hasDigit)
-            }
-        }
-
-        AnimatedVisibility(
-            visible = isRegister,
-            enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-            exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
-        ) {
-            OutlinedTextField(
-                value = confirmPasswordText,
-                onValueChange = onConfirmPasswordChanged,
-                label = { Text(stringResource(R.string.confirm_password)) },
-                visualTransformation = PasswordVisualTransformation(),
-                isError = confirmPasswordText.isNotEmpty() && !isConfirmPasswordValid,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                supportingText = if (confirmPasswordText.isNotEmpty() && !isConfirmPasswordValid) {
-                    { Text(stringResource(R.string.passwords_do_not_match)) }
-                } else null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp)
-            )
-        }
-
-        AnimatedVisibility(visible = state.backendError != null) {
-            Text(
-                text = state.backendError.orEmpty(),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(bottom = 8.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = onSubmit,
-            enabled = isFormValid && !state.isLoading,
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (state.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(if (isRegister) R.string.sign_up else R.string.sign_in),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Medium,
+                        color = PlumSecondary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 4.dp),
+                    textAlign = TextAlign.Center
                 )
-            } else {
-                Text(stringResource(if (isRegister) R.string.sign_up else R.string.sign_in))
+
+                // name (register only)
+                AnimatedVisibility(
+                    visible = isRegister,
+                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+                    exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
+                ) {
+                    AphroditeTextField(
+                        value = nameText,
+                        onValueChange = onNameChanged,
+                        label = stringResource(R.string.name),
+                        bringIntoViewRequester = nameBIVR,
+                        isError = isRegister && nameText.isNotEmpty() && !isNameValid,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Text,
+                            imeAction = ImeAction.Next
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { emailFocus.requestFocus() }
+                        )
+                    )
+                }
+
+                // email
+                AphroditeTextField(
+                    value = emailText,
+                    onValueChange = onEmailChanged,
+                    label = stringResource(R.string.email),
+                    focusRequester = emailFocus,
+                    bringIntoViewRequester = emailBIVR,
+                    isError = shouldShowEmailError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = { passwordFocus.requestFocus() }
+                    ),
+                    supportingText = if (shouldShowEmailError) {
+                        { Text(stringResource(R.string.invalid_email)) }
+                    } else null
+                )
+
+                // password field
+                AphroditeTextField(
+                    value = passwordText,
+                    onValueChange = onPasswordChanged,
+                    label = stringResource(R.string.password),
+                    focusRequester = passwordFocus,
+                    bringIntoViewRequester = passwordBIVR,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = if (isRegister) ImeAction.Next else ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = { confirmPasswordFocus.requestFocus() },
+                        onDone = { if (!isRegister) onSubmit() }
+                    ),
+                    visualTransformation = PasswordVisualTransformation()
+                )
+
+                // password requirements (this and the next are register-only)
+                AnimatedVisibility(
+                    visible = isRegister && passwordText.isNotEmpty(),
+                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+                    exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PasswordRequirementRow(stringResource(R.string.min_length), hasMinLength)
+                        PasswordRequirementRow(stringResource(R.string.uppercase), hasUppercase)
+                        PasswordRequirementRow(stringResource(R.string.lowercase), hasLowercase)
+                        PasswordRequirementRow(stringResource(R.string.digit), hasDigit)
+                    }
+                }
+
+                // confirm password
+                AnimatedVisibility(
+                    visible = isRegister,
+                    enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
+                    exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
+                ) {
+                    AphroditeTextField(
+                        value = confirmPasswordText,
+                        onValueChange = onConfirmPasswordChanged,
+                        label = stringResource(R.string.confirm_password),
+                        focusRequester = confirmPasswordFocus,
+                        bringIntoViewRequester = confirmPasswordBIVR,
+                        isError = confirmPasswordText.isNotEmpty() && !isConfirmPasswordValid,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { if (isFormValid) onSubmit() }
+                        ),
+                        visualTransformation = PasswordVisualTransformation(),
+                        supportingText = if (confirmPasswordText.isNotEmpty() && !isConfirmPasswordValid) {
+                            { Text(stringResource(R.string.passwords_do_not_match)) }
+                        } else null
+                    )
+                }
+
+                // backend error
+                AnimatedVisibility(visible = state.backendError != null) {
+                    Text(
+                        text = state.backendError.orEmpty(),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                Spacer(Modifier.height(4.dp))
+
+                // submit
+                AphroditeButton(
+                    onClick = onSubmit,
+                    enabled = isFormValid && !state.isLoading,
+                    isLoading = state.isLoading,
+                    label = stringResource(if (isRegister) R.string.sign_up else R.string.sign_in)
+                )
+
+                // mode toggle
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isRegister) R.string.already_have_an_account
+                            else R.string.no_account
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Mist
+                    )
+                    TextButton(onClick = onToggleMode) {
+                        Text(
+                            text = stringResource(
+                                if (isRegister) R.string.sign_in else R.string.sign_up
+                            ),
+                            color = RosePrimary,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
             }
         }
-
-        TextButton(onClick = onToggleMode) {
-            Text(
-                text = stringResource(
-                    if (isRegister) R.string.already_have_an_account else R.string.no_account
-                )
-            )
-        }
     }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AuthScreenPreview() {
+    AuthScreen(
+        modifier = Modifier.fillMaxSize(),
+        state = AuthState(),
+        onNameChanged = {},
+        onEmailChanged = {},
+        onPasswordChanged = {},
+        onConfirmPasswordChanged = {},
+        onToggleMode = {},
+        onSubmit = {}
+    )
 }
