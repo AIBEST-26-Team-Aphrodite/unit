@@ -39,18 +39,25 @@ pub async fn get_events_event_id_registrations(
     }
     let organizer_id = claims.sub;
 
-    let registrations = get_confirmed_registrations(&event_id, &organizer_id, &state.db_pool)
-        .await
-        .or_raise(|| HttpError::Internal("db error".into()))?
-        .into_iter()
-        .map(|e| ResRegistration {
-            registration_id: e.registration_id,
-            user_id: e.user_id,
-            name: e.name,
-            email: e.email,
-            created_at: e.created_at,
-        })
-        .collect();
+    let registrations: Vec<_> =
+        get_confirmed_registrations(&event_id, &organizer_id, &state.db_pool)
+            .await
+            .or_raise(|| HttpError::Internal("db error".into()))?
+            .into_iter()
+            .map(|e| ResRegistration {
+                registration_id: e.registration_id,
+                user_id: e.user_id,
+                name: e.name,
+                email: e.email,
+                created_at: e.created_at,
+            })
+            .collect();
+
+    if registrations.is_empty() {
+        bail!(HttpError::NotFound(
+            "Event does not exist or user does not own the event!".into()
+        ));
+    }
 
     log::info!(ctx:serde = logging_ctx; "registrations me");
     Ok(Json(Res { registrations }))

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE events SET status = 'CANCELLED', updated_at = NOW()\n            WHERE id = $1 AND organizer_id = $2;\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d5024e098b7284a9beeb0d6ba20d42f29a4884ecea20c604d3186725479ffd18"
+}
