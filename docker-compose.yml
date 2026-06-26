@@ -34,6 +34,7 @@ services:
       - "${UNIT_AUTH_PORT:-6565}:${UNIT_AUTH_PORT:-6565}"
     networks:
       - unit-internal
+      - gateway
     restart: unless-stopped
 
   notificater:
@@ -52,6 +53,7 @@ services:
       - "${UNIT_NOTIFICATER_PORT:-6464}:${UNIT_NOTIFICATER_PORT:-6464}"
     networks:
       - unit-internal
+      - gateway
     restart: unless-stopped
 
   crud:
@@ -72,6 +74,7 @@ services:
       - "${UNIT_CRUD_PORT:-15353}:${UNIT_CRUD_PORT:-15353}"
     networks:
       - unit-internal
+      - gateway
     restart: unless-stopped
       
   postgres:
@@ -126,6 +129,7 @@ services:
       - dragonfly_data:/data
     networks:
       - unit-internal
+      - gateway
     restart: unless-stopped
 
   vector:
@@ -165,6 +169,7 @@ services:
       - grafana_data:/var/lib/grafana
     networks:
       - logging
+      - gateway
     restart: unless-stopped
 
 volumes:
@@ -178,4 +183,6 @@ networks:
   unit-internal:
     driver: bridge
   logging:
+    driver: bridge
+  gateway:
     driver: bridge

@@ -32,5 +32,18 @@ services:
     ports:
       - "${LOKI_PORT:-3100}:3100"
 
+
+  servo:
+    image: servo-server:latest
+    volumes:
+      - ./Servo.toml:/Servo.toml
+    # env_file:
+    #   - ./.env.dev
+    ports:
+      - "21212:21212"
+    networks:
+      - gateway
+    restart: unless-stopped
+
   # grafana:
     # env_file: .env.dev
