@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            UPDATE events SET status = 'PUBLISHED', updated_at = NOW()\n            WHERE id = $1 AND organizer_id = $2 AND status = 'DRAFT';\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "97e706694ce71c9e82ddd059152d430cfbe56b15ebea43cfe7f6ea0883e1c10d"
+}
