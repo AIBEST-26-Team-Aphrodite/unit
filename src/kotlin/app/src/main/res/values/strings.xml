@@ -15,7 +15,7 @@
     <string name="passwords_do_not_match">Passwords do not match!</string>
     <string name="sign_in">Sign In</string>
     <string name="sign_up">Sign Up</string>
-    <string name="min_length">Minimum length: 5</string>
+    <string name="min_length">Must be at least %d characters</string>
     <string name="uppercase">Has uppercase</string>
     <string name="lowercase">Has lowercase</string>
     <string name="digit">Has digit</string>
