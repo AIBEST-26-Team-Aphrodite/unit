@@ -1,0 +1,53 @@
+[config]
+gateway_name = "unit"
+listens = ["0.0.0.0:21212"]
+log_level = "INFO"
+
+[[servers]]
+name = "test"
+downstream_hosts = ["0.0.0.0:21212", "127.0.0.1:21212"]
+
+[servers.auth]
+public_pem_http_url = "http://auth:6565/public_pem"
+check_duration = 10000
+
+[servers.cache]
+url = "redis://dragonfly:6379"
+
+[[servers.locations]]
+blacklisted_endpoints = ["/auth/public_pem"]
+max_requests_per_sec = 10
+proxy_passes = ["auth:6565"]
+health_check = true
+health_check_frequency = 3000
+requires_jwt = true
+# cacheable = false
+# cache_time_secs = 3600
+# jwt_allowed_roles = []
+
+[[servers.locations.endpoints]]
+path = "/auth"
+reroute = "/"
+
+[[servers.locations.endpoints]]
+path = "/auth/{*any}"
+reroute = "/{*any}"
+
+# [[servers.locations]]
+# blacklisted_endpoints = []
+# max_requests_per_sec = 10
+# proxy_passes = ["crud:5454"]
+# health_check = true
+# health_check_frequency = 3000
+# requires_jwt = true
+# cacheable = true
+# cache_time_secs = 3600
+# jwt_allowed_roles = ["ddz"]
+
+# [[servers.locations.endpoints]]
+# path = "/crud"
+# reroute = "/"
+
+# [[servers.locations.endpoints]]
+# path = "/crud/{*any}"
+# reroute = "/{*any}"
