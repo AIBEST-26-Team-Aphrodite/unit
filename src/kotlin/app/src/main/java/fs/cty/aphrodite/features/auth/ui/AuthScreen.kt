@@ -44,7 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fs.cty.aphrodite.R
-import fs.cty.aphrodite.core.ui.elements.AphroditeButton
+import fs.cty.aphrodite.core.ui.elements.AphroditeAnimatedButton
 import fs.cty.aphrodite.core.ui.elements.AphroditeHeader
 import fs.cty.aphrodite.core.ui.elements.AphroditeTextField
 import fs.cty.aphrodite.core.ui.theme.Gold
@@ -101,7 +101,8 @@ fun AuthScreen(
     val isEmailValid = android.util.Patterns.EMAIL_ADDRESS.matcher(emailText).matches()
     val shouldShowEmailError = emailText.isNotEmpty() && !isEmailValid
 
-    val hasMinLength = passwordText.length >= 10
+    val minLength = 10
+    val hasMinLength = passwordText.length >= minLength
     val hasUppercase = passwordText.any { it.isUpperCase() }
     val hasLowercase = passwordText.any { it.isLowerCase() }
     val hasDigit = passwordText.any { it.isDigit() }
@@ -139,6 +140,7 @@ fun AuthScreen(
             .imePadding()
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         // header
         AphroditeHeader(
@@ -148,7 +150,7 @@ fun AuthScreen(
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface
+                containerColor = MaterialTheme.colorScheme.surfaceContainer
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             modifier = Modifier.fillMaxWidth()
@@ -159,7 +161,7 @@ fun AuthScreen(
             ) {
                 Text(
                     text = stringResource(if (isRegister) R.string.sign_up else R.string.sign_in),
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Medium,
                         color = PlumSecondary
                     ),
@@ -243,7 +245,7 @@ fun AuthScreen(
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        PasswordRequirementRow(stringResource(R.string.min_length), hasMinLength)
+                        PasswordRequirementRow(stringResource(R.string.min_length, minLength), hasMinLength)
                         PasswordRequirementRow(stringResource(R.string.uppercase), hasUppercase)
                         PasswordRequirementRow(stringResource(R.string.lowercase), hasLowercase)
                         PasswordRequirementRow(stringResource(R.string.digit), hasDigit)
@@ -291,7 +293,7 @@ fun AuthScreen(
                 Spacer(Modifier.height(4.dp))
 
                 // submit
-                AphroditeButton(
+                AphroditeAnimatedButton(
                     onClick = onSubmit,
                     enabled = isFormValid && !state.isLoading,
                     isLoading = state.isLoading,
@@ -332,7 +334,10 @@ fun AuthScreen(
 fun AuthScreenPreview() {
     AuthScreen(
         modifier = Modifier.fillMaxSize(),
-        state = AuthState(),
+        state = AuthState(
+            email = "nomorenikdi@gmail.com",
+            password = "notquitenikdi"
+        ),
         onNameChanged = {},
         onEmailChanged = {},
         onPasswordChanged = {},

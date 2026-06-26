@@ -25,10 +25,10 @@ class AuthService(
     }
 
     suspend fun register(credentials: RegisterRequest): Result<AuthResponse> =
-        authenticate("$BASE_URL/signup", credentials)
+        authenticate("$BASE_URL/auth/signup", credentials)
 
     suspend fun login(credentials: LoginRequest): Result<AuthResponse> =
-        authenticate("$BASE_URL/login", credentials)
+        authenticate("$BASE_URL/auth/login", credentials)
 
     private suspend inline fun <reified T : Any> authenticate(
         url: String,
