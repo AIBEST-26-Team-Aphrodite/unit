@@ -1,11 +1,9 @@
 name: Deploy Aphrodite services
 
 on:
-  pull_request:
+  push:
     branches:
       - main
-    types:
-      - closed
 
 concurrency:
   group: production-deploy
@@ -13,7 +11,6 @@ concurrency:
 
 jobs:
   deploy-services:
-    if: github.event.pull_request.merged == true
     runs-on: self-hosted
     environment: Production
 
