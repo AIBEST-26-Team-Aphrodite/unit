@@ -1,7 +1,7 @@
 name: Deploy Aphrodite services
 
 on:
-  psuh:
+  push:
     branches:
       - main
 
