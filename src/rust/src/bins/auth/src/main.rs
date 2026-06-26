@@ -12,7 +12,7 @@ use tower_http::{
     cors::{Any, CorsLayer},
     trace::TraceLayer,
 };
-use unit_auth::{KeyPair, ec_key_pair_generator::generate_ec_keypair};
+use unit_auth::{KeyPair, rsa_key_pair_generator::generate_rsa_keypair};
 use unit_init::{init_kafka, init_logger, init_postgres, load_env_vars};
 use unit_middleware::logging_middleware::logging_middleware;
 use utoipa::OpenApi;
@@ -113,7 +113,7 @@ async fn main() {
     )
     .await;
 
-    let ec_key_pair = generate_ec_keypair().expect("failed to generate EC key pair in init");
+    let ec_key_pair = generate_rsa_keypair().expect("failed to generate rsa key pair in init");
     let argon2 = Argon2::default();
     let state = AppState::new(AppStateInner {
         db_pool,

@@ -6,6 +6,8 @@
     devenv.url = "github:cachix/devenv";
     devenv.inputs.nixpkgs.follows = "nixpkgs";
 
+    servo.url = "github:simeonnv/Servo";
+
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
       inputs = {nixpkgs.follows = "nixpkgs";};
@@ -38,5 +40,9 @@
           ];
         };
       });
+
+    packages = forEachSystem (system: {
+      servo-image = inputs.servo.packages.${system}.servo-image;
+    });
   };
 }

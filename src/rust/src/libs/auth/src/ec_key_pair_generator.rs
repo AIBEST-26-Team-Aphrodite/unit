@@ -1,30 +1,30 @@
 use crate::KeyPair;
 use chrono::Utc;
-use exn::Result;
-use openssl::ec::{EcGroup, EcKey};
-use openssl::nid::Nid;
-use openssl::pkey::PKey;
+use exn::{Result, ResultExt};
+use openssl::rsa::Rsa;
 
 #[derive(thiserror::Error, Debug)]
-pub enum GenerateECError {
-    #[error("failed to generate EC keypair: {0}")]
-    Generate(#[from] openssl::error::ErrorStack),
+pub enum Error {
+    #[error("failed to generate EC curve group")]
+    Group,
+    #[error("failed to generate EC key")]
+    Generate,
+    #[error("failed to generate EC priv key")]
+    Private,
+    #[error("failed to generate EC pub key")]
+    Public,
 }
 
-pub fn generate_ec_keypair() -> Result<KeyPair, GenerateECError> {
-    let group =
-        EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).map_err(GenerateECError::Generate)?;
-    let key = EcKey::generate(&group).map_err(GenerateECError::Generate)?;
+pub fn generate_rsa_keypair() -> Result<KeyPair, Error> {
+    let rsa = Rsa::generate(2048).or_raise(|| Error::Generate)?;
 
-    let pkey = PKey::from_ec_key(key).map_err(GenerateECError::Generate)?;
-
-    let private_key = pkey
-        .private_key_to_pem_pkcs8()
-        .map_err(GenerateECError::Generate)?
+    let private_key = rsa
+        .private_key_to_pem()
+        .or_raise(|| Error::Private)?
         .into_boxed_slice();
-    let public_key = pkey
+    let public_key = rsa
         .public_key_to_pem()
-        .map_err(GenerateECError::Generate)?
+        .or_raise(|| Error::Public)?
         .into_boxed_slice();
 
     Ok(KeyPair {
