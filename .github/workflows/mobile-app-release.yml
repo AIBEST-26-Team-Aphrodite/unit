@@ -19,26 +19,31 @@ jobs:
           ref: mobile-app-networking
 
       - name: Cache Gradle & Android SDK
-        env:
-          HOME_DIR: ${{ secrets.HOME_DIR }}
         uses: actions/cache@v6
         with:
           path: |
-            ${HOME_DIR}/.gradle
-            ${HOME_DIR}/Android/Sdk
+            ${{ secrets.HOME_DIR }}/.gradle/caches
+            ${{ secrets.HOME_DIR }}/Android/Sdk
           key: ${{ runner.os }}-android-${{ hashFiles('src/kotlin/**/*.gradle*', 'src/kotlin/**/*.gradle.kts') }}
           restore-keys: |
             ${{ runner.os }}-android-
 
       - name: Create local.properties
-        env:
-          HOME_DIR: ${{ secrets.HOME_DIR }}
-        run: echo sdk.dir=${HOME_DIR}/Android/Sdk > local.properties
+        run: echo sdk.dir=${{ secrets.HOME_DIR }}/Android/Sdk > local.properties
         working-directory: src/kotlin
+
+      - name: Decode Keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > aphrodite-release-key.jks
+        working-directory: src/kotlin/app
 
       - name: Build Release APK
         run: gradle :app:assembleRelease
         working-directory: src/kotlin
+        env:
+          RELEASE_STORE_FILE: aphrodite-release-key.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
 
       - name: Get Version Name
         id: get_version
@@ -46,7 +51,7 @@ jobs:
           TAG_VERSION="v$(date +'%Y.%m.%d')-${GITHUB_SHA::7}"
           echo "TAG_NAME=$TAG_VERSION" >> $GITHUB_OUTPUT
 
-          OLD_PATH="src/kotlin/app/build/outputs/apk/release/app-release-unsigned.apk"
+          OLD_PATH="src/kotlin/app/build/outputs/apk/release/app-release.apk"
           NEW_PATH="src/kotlin/app/build/outputs/apk/release/Aphrodite-$TAG_VERSION.apk"
 
           if [ -f "$OLD_PATH" ]; then

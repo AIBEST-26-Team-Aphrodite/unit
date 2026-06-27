@@ -14,3 +14,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+aphrodite-release-key.jks
+keystore_base64.txt
