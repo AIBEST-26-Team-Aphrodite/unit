@@ -1,5 +1,5 @@
 <template>
-  <div>
-    <button class="btn">hello world!</button>
-  </div>
+	<NuxtLayout>
+		<NuxtPage />
+	</NuxtLayout>
 </template>
