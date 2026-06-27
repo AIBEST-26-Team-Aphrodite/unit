@@ -15,7 +15,7 @@ pub async fn get_public_pem(
     State(state): State<AppState>,
     Extension(logging_ctx): Extension<LoggingCTX>,
 ) -> Res {
-    log::info!(ctx:serde = logging_ctx; "returning the public pem");
+    log::debug!(ctx:serde = logging_ctx; "returning the public pem");
     String::from_utf8(state.ec_key_pair.public_key.to_vec())
         .expect("Public key PEM should be valid UTF-8")
 }
