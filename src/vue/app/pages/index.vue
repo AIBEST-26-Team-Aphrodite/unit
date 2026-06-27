@@ -10,7 +10,7 @@
       </div>
 
       <p class="text-center w-1/2">
-        Unit is the student events app that keeps your whole school connected —
+        Unit is the student events app that keeps your whole school connected -
         from sports finals to drama premieres, science fairs to prom night.
       </p>
 
