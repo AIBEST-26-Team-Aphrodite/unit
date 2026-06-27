@@ -13,6 +13,6 @@ fun AppRoot(
     when (uiState) {
         is RootUIState.Initializing -> SplashScreenShell(modifier)
         is RootUIState.Unauthenticated -> AuthScreenRoute(modifier)
-        is RootUIState.Authenticated -> AuthenticatedMainScreenLayout()
+        is RootUIState.Authenticated -> AuthenticatedMainScreenLayout(uiState.session)
     }
 }

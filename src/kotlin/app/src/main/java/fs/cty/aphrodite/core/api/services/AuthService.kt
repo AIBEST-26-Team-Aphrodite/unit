@@ -21,14 +21,14 @@ class AuthService(
     private val tokenRefresher: TokenRefresher
 ) {
     companion object {
-        const val BASE_URL = "https://unit.ate6.org"
+        const val AUTH_BASE_URL = "https://unit.ate6.org/auth"
     }
 
     suspend fun register(credentials: RegisterRequest): Result<AuthResponse> =
-        authenticate("$BASE_URL/auth/signup", credentials)
+        authenticate("$AUTH_BASE_URL/signup", credentials)
 
     suspend fun login(credentials: LoginRequest): Result<AuthResponse> =
-        authenticate("$BASE_URL/auth/login", credentials)
+        authenticate("$AUTH_BASE_URL/login", credentials)
 
     private suspend inline fun <reified T : Any> authenticate(
         url: String,

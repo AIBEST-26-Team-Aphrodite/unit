@@ -38,7 +38,7 @@ class TokenRefresherImpl(
     override suspend fun refresh(refreshToken: String): Result<RefreshResponse> = mutex.withLock {
         Log.d("TokenRefresher", "Invoked refresh()")
         try {
-            val response = rawClient.post("${AuthService.BASE_URL}/auth/refresh") {
+            val response = rawClient.post("${AuthService.AUTH_BASE_URL}/refresh") {
                 contentType(ContentType.Application.Json)
                 setBody(RefreshRequest(refreshToken))
             }

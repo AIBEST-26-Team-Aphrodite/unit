@@ -23,7 +23,7 @@ class MainViewModel(
     val uiState: StateFlow<RootUIState> = sessionManager.sessionState
         .map { domainState ->
             when (domainState) {
-                is SessionState.Authenticated -> RootUIState.Authenticated
+                is SessionState.Authenticated -> RootUIState.Authenticated(session = domainState)
                 is SessionState.Unauthenticated -> RootUIState.Unauthenticated
                 is SessionState.Initializing -> RootUIState.Initializing
             }
