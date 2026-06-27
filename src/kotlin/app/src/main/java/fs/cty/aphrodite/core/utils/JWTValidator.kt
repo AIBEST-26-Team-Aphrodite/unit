@@ -18,4 +18,22 @@ class JWTValidator {
             true
         }
     }
+
+    fun getRoles(token: String?): List<String> {
+        return try {
+            val jwt = token?.let { JWT(it) } ?: return emptyList()
+            jwt.getClaim("roles").asList(String::class.java) ?: emptyList()
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun getSub(token: String?): String? {
+        return try {
+            val jwt = token?.let { JWT(it) } ?: return null
+            jwt.subject
+        } catch (_: Exception) {
+            null
+        }
+    } // a surprise tool that will help us later
 }

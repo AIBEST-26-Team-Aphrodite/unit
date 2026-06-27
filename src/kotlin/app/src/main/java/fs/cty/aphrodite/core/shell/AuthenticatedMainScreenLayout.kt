@@ -25,22 +25,24 @@ import androidx.navigation3.ui.NavDisplay
 import fs.cty.aphrodite.core.navigation.AppBottomBar
 import fs.cty.aphrodite.core.navigation.AppNavigator
 import fs.cty.aphrodite.core.navigation.LocalNavigator
+import fs.cty.aphrodite.core.navigation.LocalSession
 import fs.cty.aphrodite.core.navigation.Screen
 import fs.cty.aphrodite.core.ui.elements.NotificationPermissionBanner
 import fs.cty.aphrodite.core.ui.elements.NotificationPermissionStatus
 import fs.cty.aphrodite.core.ui.elements.rememberNotificationPermissionState
+import fs.cty.aphrodite.core.utils.SessionState
 import org.koin.compose.navigation3.koinEntryProvider
 import org.koin.core.annotation.KoinExperimentalAPI
 
 @OptIn(KoinExperimentalAPI::class)
 @Composable
-fun AuthenticatedMainScreenLayout() {
+fun AuthenticatedMainScreenLayout(session: SessionState.Authenticated) {
     val notificationStatus = rememberNotificationPermissionState()
-    val backStack = rememberNavBackStack(Screen.Home)
+    val backStack = rememberNavBackStack(Screen.Events)
     val navigator = remember(backStack) { AppNavigator(backStack) }
     val entryProvider = koinEntryProvider<NavKey>()
 
-    CompositionLocalProvider(LocalNavigator provides navigator) {
+    CompositionLocalProvider(LocalNavigator provides navigator, LocalSession provides session) {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
@@ -58,6 +60,7 @@ fun AuthenticatedMainScreenLayout() {
                     val currentScreen = backStack.lastOrNull() as? Screen
                     if (currentScreen != null) {
                         AppBottomBar(
+                            session = session,
                             currentScreen = currentScreen,
                             onTabSelected = { clickedScreen ->
                                 navigator.switchTab(clickedScreen)

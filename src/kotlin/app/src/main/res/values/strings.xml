@@ -5,8 +5,9 @@
     <string name="go_to_settings">Go to settings</string>
     <string name="notification_channel_name">Updates</string>
     <string name="notification_channel_description">General application state updates</string>
-    <string name="home">Home</string>
-    <string name="network">Network</string>
+    <string name="events">Events</string>
+    <string name="registrations">Registrations</string>
+    <string name="account">Account</string>
     <string name="name">Username</string>
     <string name="email">Email</string>
     <string name="invalid_email">Invalid email!</string>
@@ -20,5 +21,9 @@
     <string name="lowercase">Has lowercase</string>
     <string name="digit">Has digit</string>
     <string name="already_have_an_account">Already have an account?</string>
-    <string name="no_account">No account?</string>"
+    <string name="no_account">No account?</string>
+    <string name="create_event">Create an event</string>
+    <string name="retry">Retry</string>
+    <string name="no_events_yet_create_one">No events yet. Why don\'t you create one!</string>
+    <string name="no_events_available">No events are currently available.</string>
 </resources>
