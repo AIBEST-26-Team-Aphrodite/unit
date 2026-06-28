@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT \n                e.id, e.organizer_id, e.title, e.description, e.starts_at, e.ends_at, \n                e.capacity, e.location_or_url, e.status, e.created_at, e.updated_at,\n                COUNT(CASE WHEN r.status = 'CONFIRMED' THEN 1 END) AS confirmed_count,\n                COUNT(CASE WHEN r.status = 'WAITLISTED' THEN 1 END) AS waitlist_count\n            FROM events e\n            LEFT JOIN registrations r ON e.id = r.event_id\n            WHERE e.id = $1\n            GROUP BY e.id;\n        ",
+  "query": "\n            SELECT \n                e.id, e.organizer_id, e.title, e.description, e.starts_at, e.ends_at, \n                e.capacity, e.location_or_url, e.status, e.created_at, e.updated_at,\n                COALESCE(COUNT(CASE WHEN r.status = 'CONFIRMED' THEN 1 END), 0) AS \"confirmed_count!\",\n                COALESCE(COUNT(CASE WHEN r.status = 'WAITLISTED' THEN 1 END), 0) AS \"waitlist_count!\"\n            FROM events e\n            LEFT JOIN registrations r ON e.id = r.event_id\n            WHERE e.id = $1\n            GROUP BY e.id;\n        ",
   "describe": {
     "columns": [
       {
@@ -126,13 +126,13 @@
       },
       {
         "ordinal": 11,
-        "name": "confirmed_count",
+        "name": "confirmed_count!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
         "ordinal": 12,
-        "name": "waitlist_count",
+        "name": "waitlist_count!",
         "type_info": "Int8",
         "origin": "Expression"
       }
@@ -158,5 +158,5 @@
       null
     ]
   },
-  "hash": "a2d3efcc81344ca9adeca8afb597028bd382af6ac177a8d5019ff562c3ea2df6"
+  "hash": "44905534fe722d9a4bebd5b52bd13b836903e98de2cdd66c8b94f998a537aad8"
 }
