@@ -3,7 +3,7 @@ use uuid::Uuid;
 
 use crate::tables::Events;
 
-pub async fn get_events_by_organizer_id(
+pub async fn get_events_for_organizer(
     organizer_id: &Uuid,
     db_pool: &Pool<Postgres>,
 ) -> Result<Vec<Events>, sqlx::Error> {
@@ -12,8 +12,8 @@ pub async fn get_events_by_organizer_id(
         r#"
             SELECT *
             FROM events 
-            WHERE organizer_id = $1 
-            ORDER BY created_at DESC;
+            WHERE status = 'PUBLISHED' OR organizer_id = $1 
+            ORDER BY starts_at ASC;
         "#,
         organizer_id
     )

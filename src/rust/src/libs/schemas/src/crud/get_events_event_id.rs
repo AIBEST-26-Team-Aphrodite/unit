@@ -17,6 +17,6 @@ pub struct Res {
     pub status: String,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
-    pub confirmed_count: Option<i64>,
-    pub waitlist_count: Option<i64>,
+    pub confirmed_count: i64,
+    pub waitlist_count: i64,
 }
