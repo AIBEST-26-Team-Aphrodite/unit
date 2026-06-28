@@ -15,8 +15,8 @@ pub struct EventWithMetrics {
     pub status: String,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
-    pub confirmed_count: Option<i64>,
-    pub waitlist_count: Option<i64>,
+    pub confirmed_count: i64,
+    pub waitlist_count: i64,
 }
 
 pub async fn get_event_with_metrics_by_id(
@@ -29,8 +29,8 @@ pub async fn get_event_with_metrics_by_id(
             SELECT 
                 e.id, e.organizer_id, e.title, e.description, e.starts_at, e.ends_at, 
                 e.capacity, e.location_or_url, e.status, e.created_at, e.updated_at,
-                COUNT(CASE WHEN r.status = 'CONFIRMED' THEN 1 END) AS confirmed_count,
-                COUNT(CASE WHEN r.status = 'WAITLISTED' THEN 1 END) AS waitlist_count
+                COALESCE(COUNT(CASE WHEN r.status = 'CONFIRMED' THEN 1 END), 0) AS "confirmed_count!",
+                COALESCE(COUNT(CASE WHEN r.status = 'WAITLISTED' THEN 1 END), 0) AS "waitlist_count!"
             FROM events e
             LEFT JOIN registrations r ON e.id = r.event_id
             WHERE e.id = $1
