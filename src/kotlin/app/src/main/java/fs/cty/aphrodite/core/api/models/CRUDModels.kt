@@ -18,7 +18,7 @@ data class PostEventsRequest(
     val title: String,
     val description: String,
     @SerialName("starts_at") val startsAt: Instant,
-    @SerialName("ends_at") val endsAt: Instant,
+    @SerialName("end_at") val endAt: Instant,
     val capacity: UInt,
     @SerialName("location_or_url") val locationOrUrl: String? = null
 )

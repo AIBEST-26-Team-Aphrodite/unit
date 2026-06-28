@@ -29,7 +29,7 @@ class AphroditeApp : Application() {
             androidLogger(Level.DEBUG)
             monitoring()
 
-            modules(navigationModule)
+            modules(navigationModule/*, viewModelModule*/)
         }
     }
 

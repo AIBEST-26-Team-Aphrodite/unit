@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fs.cty.aphrodite.core.api.models.EventSummary
+import fs.cty.aphrodite.core.utils.formatDateTime
 
 @Composable
 fun AphroditeEventCard(
@@ -56,7 +57,7 @@ fun AphroditeEventCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = event.startsAt.toString(), // TODO: add proper formatting to the Instant representation
+                text = event.startsAt.formatDateTime(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

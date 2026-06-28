@@ -9,6 +9,18 @@ data class SnackbarEvent(
     val duration: SnackbarDuration = SnackbarDuration.Short
 )
 
+sealed interface SnackbarMessage {
+    data object RegistrationConfirmed : SnackbarMessage
+    data object RegistrationWaitlisted : SnackbarMessage
+    data object RegistrationCancelled : SnackbarMessage
+
+    data object EventPublished : SnackbarMessage
+    data object EventCancelled : SnackbarMessage
+    data object EventSaved : SnackbarMessage
+
+    data class APIError(val raw: String?) : SnackbarMessage
+}
+
 object SnackbarManager {
     private val _messages = Channel<SnackbarEvent>(Channel.BUFFERED)
     val messages = _messages.receiveAsFlow()

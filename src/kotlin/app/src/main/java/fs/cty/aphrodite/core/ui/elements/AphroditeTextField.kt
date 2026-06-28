@@ -10,8 +10,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -38,8 +41,10 @@ fun AphroditeTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     supportingText: @Composable (() -> Unit)? = null,
+    onFocusLost: (() -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
+    var wasFocused by remember { mutableStateOf(false) }
 
     OutlinedTextField(
         value = value,
@@ -54,29 +59,33 @@ fun AphroditeTextField(
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = RosePrimary,
-            focusedLabelColor  = RosePrimary,
-            cursorColor        = RosePrimary,
+            focusedLabelColor = RosePrimary,
+            cursorColor = RosePrimary,
 
             unfocusedBorderColor = Mist.copy(alpha = 0.5f),
-            unfocusedLabelColor  = Mist,
+            unfocusedLabelColor = Mist,
 
-            errorBorderColor        = RoseDark,
-            errorLabelColor         = RoseDark,
-            errorLeadingIconColor   = RoseDark,
-            errorTrailingIconColor  = RoseDark,
+            errorBorderColor = RoseDark,
+            errorLabelColor = RoseDark,
+            errorLeadingIconColor = RoseDark,
+            errorTrailingIconColor = RoseDark,
             errorSupportingTextColor = RoseDark,
-            errorCursorColor        = RoseDark,
+            errorCursorColor = RoseDark,
         ),
         modifier = modifier
             .fillMaxWidth()
             .focusRequester(focusRequester)
             .bringIntoViewRequester(bringIntoViewRequester)
-            .onFocusChanged {
-                if (it.isFocused) {
+            .onFocusChanged { focusState ->
+                if (focusState.isFocused) {
+                    wasFocused = true
+
                     scope.launch {
                         awaitFrame()
                         bringIntoViewRequester.bringIntoView()
                     }
+                } else if (wasFocused) {
+                    onFocusLost?.invoke()
                 }
             }
     )

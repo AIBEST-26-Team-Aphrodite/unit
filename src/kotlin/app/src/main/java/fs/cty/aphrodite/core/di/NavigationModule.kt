@@ -3,6 +3,7 @@ package fs.cty.aphrodite.core.di
 import fs.cty.aphrodite.core.navigation.Screen
 import fs.cty.aphrodite.features.account.ui.AccountScreenRoute
 import fs.cty.aphrodite.features.auth.ui.AuthScreenRoute
+import fs.cty.aphrodite.features.eventdetail.ui.EventDetailScreenRoute
 import fs.cty.aphrodite.features.events.ui.EventsScreenRoute
 import fs.cty.aphrodite.features.home.ui.HomeScreenRoute
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -27,4 +28,12 @@ val navigationModule = module {
     navigation<Screen.Account> {
         AccountScreenRoute()
     }
+
+    navigation<Screen.EventDetail> { entry ->
+        EventDetailScreenRoute(entry.eventId)
+    }
+
+//    navigation<Screen.EventRegistrations> { entry ->
+//        EventRegistrationsScreenRoute(entry.eventId)
+//    }
 }
