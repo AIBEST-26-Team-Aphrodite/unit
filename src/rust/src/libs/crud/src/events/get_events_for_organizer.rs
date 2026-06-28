@@ -12,8 +12,8 @@ pub async fn get_events_for_organizer(
         r#"
             SELECT *
             FROM events 
-            WHERE organizer_id = $1 
-            ORDER BY created_at DESC;
+            WHERE status = 'PUBLISHED' OR organizer_id = $1 
+            ORDER BY starts_at ASC;
         "#,
         organizer_id
     )

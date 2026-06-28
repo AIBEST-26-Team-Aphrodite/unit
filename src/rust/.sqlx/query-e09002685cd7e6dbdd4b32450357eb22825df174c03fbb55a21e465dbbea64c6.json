@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT *\n            FROM events \n            WHERE organizer_id = $1 \n            ORDER BY created_at DESC;\n        ",
+  "query": "\n            SELECT *\n            FROM events \n            WHERE status = 'PUBLISHED' OR organizer_id = $1 \n            ORDER BY starts_at ASC;\n        ",
   "describe": {
     "columns": [
       {
@@ -144,5 +144,5 @@
       false
     ]
   },
-  "hash": "80a6d49a72b7c267d3060de0319dfe9f34c9017a2a1177e09fbc1548c418a2cc"
+  "hash": "e09002685cd7e6dbdd4b32450357eb22825df174c03fbb55a21e465dbbea64c6"
 }
