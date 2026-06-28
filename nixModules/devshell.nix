@@ -11,6 +11,8 @@
     cyrus_sasl
 
     sqlx-cli
+
+    vue-language-server
   ];
 
   env = {
@@ -30,5 +32,14 @@
   languages.kotlin = {
     enable = true;
     lsp.enable = true;
+  };
+  languages.typescript = {
+    enable = true;
+    lsp.enable = true;
+  };
+  languages.javascript = {
+    enable = true;
+    lsp.enable = true;
+    npm.enable = true;
   };
 }

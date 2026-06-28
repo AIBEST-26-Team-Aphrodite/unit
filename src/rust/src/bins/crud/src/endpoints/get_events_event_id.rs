@@ -62,13 +62,8 @@ pub async fn get_events_event_id(
         status: event.status,
         created_at: event.created_at,
         updated_at: event.updated_at,
-
-        confirmed_count: if is_owner {
-            event.confirmed_count
-        } else {
-            None
-        },
-        waitlist_count: if is_owner { event.waitlist_count } else { None },
+        confirmed_count: event.confirmed_count,
+        waitlist_count: event.waitlist_count,
     };
 
     log::info!(ctx:serde = logging_ctx; "sent event with id: {event_id}");

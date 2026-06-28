@@ -3,8 +3,7 @@ use axum::{Extension, Json, extract::State};
 use exn::ResultExt;
 use unit_auth::{JWTClaims, ORGANIZER};
 use unit_crud::events::{
-    get_events_by_organizer_id::get_events_by_organizer_id,
-    get_published_events::get_published_events,
+    get_events_for_organizer::get_events_for_organizer, get_published_events::get_published_events,
 };
 use unit_http_error::HttpError;
 use unit_macros::exn_error;
@@ -35,7 +34,7 @@ pub async fn get_events(
     let user_id = claims.sub;
 
     let db_events = match is_organizer {
-        true => get_events_by_organizer_id(&user_id, &state.db_pool)
+        true => get_events_for_organizer(&user_id, &state.db_pool)
             .await
             .or_raise(|| HttpError::Internal("db error".into()))?,
         false => get_published_events(&state.db_pool)

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT \n                e.id, e.organizer_id, e.title, e.description, e.starts_at, e.ends_at, \n                e.capacity, e.location_or_url, e.status, e.created_at, e.updated_at,\n                COUNT(CASE WHEN r.status = 'CONFIRMED' THEN 1 END) AS confirmed_count,\n                COUNT(CASE WHEN r.status = 'WAITLISTED' THEN 1 END) AS waitlist_count\n            FROM events e\n            LEFT JOIN registrations r ON e.id = r.event_id\n            WHERE e.id = $1\n            GROUP BY e.id;\n        ",
+  "query": "\n            SELECT *\n            FROM events \n            WHERE status = 'PUBLISHED' OR organizer_id = $1 \n            ORDER BY starts_at ASC;\n        ",
   "describe": {
     "columns": [
       {
@@ -123,18 +123,6 @@
             "name": "updated_at"
           }
         }
-      },
-      {
-        "ordinal": 11,
-        "name": "confirmed_count",
-        "type_info": "Int8",
-        "origin": "Expression"
-      },
-      {
-        "ordinal": 12,
-        "name": "waitlist_count",
-        "type_info": "Int8",
-        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -153,10 +141,8 @@
       true,
       false,
       false,
-      false,
-      null,
-      null
+      false
     ]
   },
-  "hash": "a2d3efcc81344ca9adeca8afb597028bd382af6ac177a8d5019ff562c3ea2df6"
+  "hash": "e09002685cd7e6dbdd4b32450357eb22825df174c03fbb55a21e465dbbea64c6"
 }
