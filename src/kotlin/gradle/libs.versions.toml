@@ -11,12 +11,13 @@ navigation3 = "1.1.3"
 datastore = "1.2.1"
 tink = "1.3.0-alpha09"
 accompanist = "0.37.3"
+datetime = "0.8.0"
 activity-compose = "1.13.0"
 compose-bom = "2026.06.00"
 junit = "4.13.2"
 android-junit = "1.3.0"
 espresso = "3.7.0"
-kotzilla = "2.2.3"
+kotzilla = "2.2.4"
 
 [libraries]
 # Ktor dependencies
@@ -67,6 +68,7 @@ auth0-android-jwtdecode = { module = "com.auth0.android:jwtdecode", version.ref 
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
 androidx-datastore-tink = { module = "androidx.datastore:datastore-tink", version.ref = "tink" }
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -8,15 +8,18 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -24,6 +27,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import fs.cty.aphrodite.core.navigation.AppBottomBar
 import fs.cty.aphrodite.core.navigation.AppNavigator
+import fs.cty.aphrodite.core.navigation.LocalFABController
 import fs.cty.aphrodite.core.navigation.LocalNavigator
 import fs.cty.aphrodite.core.navigation.LocalSession
 import fs.cty.aphrodite.core.navigation.Screen
@@ -40,9 +44,14 @@ fun AuthenticatedMainScreenLayout(session: SessionState.Authenticated) {
     val notificationStatus = rememberNotificationPermissionState()
     val backStack = rememberNavBackStack(Screen.Events)
     val navigator = remember(backStack) { AppNavigator(backStack) }
+    val fabController = remember { FABController() }
     val entryProvider = koinEntryProvider<NavKey>()
 
-    CompositionLocalProvider(LocalNavigator provides navigator, LocalSession provides session) {
+    CompositionLocalProvider(
+        LocalNavigator provides navigator,
+        LocalSession provides session,
+        LocalFABController provides fabController
+    ) {
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
@@ -55,7 +64,18 @@ fun AuthenticatedMainScreenLayout(session: SessionState.Authenticated) {
 
             Scaffold(
                 modifier = Modifier.weight(1f),
-                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+                floatingActionButton = {
+                    fabController.config?.let { config ->
+                        FloatingActionButton(
+                            onClick = config.onClick
+                        ) {
+                            Icon(
+                                painter = painterResource(config.icon),
+                                contentDescription = stringResource(config.contentDescription)
+                            )
+                        }
+                    }
+                },
                 bottomBar = {
                     val currentScreen = backStack.lastOrNull() as? Screen
                     if (currentScreen != null) {
@@ -77,7 +97,11 @@ fun AuthenticatedMainScreenLayout(session: SessionState.Authenticated) {
                     entryProvider = entryProvider,
                     sizeTransform = SizeTransform(clip = false),
                     transitionSpec = {
-                        slideInHorizontally(animationSpec = tween(300)) { it } + fadeIn(tween(300)) togetherWith
+                        slideInHorizontally(animationSpec = tween(300)) { it } + fadeIn(
+                            tween(
+                                300
+                            )
+                        ) togetherWith
                                 slideOutHorizontally(animationSpec = tween(300)) { -it } + fadeOut(
                             tween(300)
                         )
