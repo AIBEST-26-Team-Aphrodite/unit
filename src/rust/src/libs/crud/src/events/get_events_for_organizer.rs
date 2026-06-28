@@ -3,7 +3,7 @@ use uuid::Uuid;
 
 use crate::tables::Events;
 
-pub async fn get_events_by_organizer_id(
+pub async fn get_events_for_organizer(
     organizer_id: &Uuid,
     db_pool: &Pool<Postgres>,
 ) -> Result<Vec<Events>, sqlx::Error> {
