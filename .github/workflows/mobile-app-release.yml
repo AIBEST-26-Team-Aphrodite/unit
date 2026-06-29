@@ -1,0 +1,72 @@
+name: Create mobile app releases
+
+on:
+  push:
+    branches:
+      - mobile-app-networking
+
+jobs:
+  build-and-release:
+    runs-on: self-hosted
+    environment: Production
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          ref: mobile-app-networking
+
+      - name: Cache Gradle & Android SDK
+        uses: actions/cache@v6
+        with:
+          path: |
+            ${{ secrets.HOME_DIR }}/.gradle/caches
+            ${{ secrets.HOME_DIR }}/Android/Sdk
+          key: ${{ runner.os }}-android-${{ hashFiles('src/kotlin/**/*.gradle*', 'src/kotlin/**/*.gradle.kts') }}
+          restore-keys: |
+            ${{ runner.os }}-android-
+
+      - name: Create local.properties
+        run: echo sdk.dir=${{ secrets.HOME_DIR }}/Android/Sdk > local.properties
+        working-directory: src/kotlin
+
+      - name: Decode Keystore
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > aphrodite-release-key.jks
+        working-directory: src/kotlin/app
+
+      - name: Build Release APK
+        run: gradle :app:assembleRelease
+        working-directory: src/kotlin
+        env:
+          RELEASE_STORE_FILE: aphrodite-release-key.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+
+      - name: Get Version Name
+        id: get_version
+        run: |
+          TAG_VERSION="v$(date +'%Y.%m.%d')-${GITHUB_SHA::7}"
+          echo "TAG_NAME=$TAG_VERSION" >> $GITHUB_OUTPUT
+
+          OLD_PATH="src/kotlin/app/build/outputs/apk/release/app-release.apk"
+          NEW_PATH="src/kotlin/app/build/outputs/apk/release/Aphrodite-$TAG_VERSION.apk"
+
+          if [ -f "$OLD_PATH" ]; then
+            mv "$OLD_PATH" "$NEW_PATH"
+            echo "RENAMED_FILE=$NEW_PATH" >> $GITHUB_OUTPUT
+          else
+            echo "RENAMED_FILE=src/kotlin/app/build/outputs/apk/release/*.apk" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.get_version.outputs.TAG_NAME }}
+          name: Release ${{ steps.get_version.outputs.TAG_NAME }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: ${{ steps.get_version.outputs.RENAMED_FILE }}

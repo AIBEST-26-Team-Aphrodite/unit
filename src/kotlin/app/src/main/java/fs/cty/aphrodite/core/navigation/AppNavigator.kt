@@ -6,16 +6,16 @@ import androidx.navigation3.runtime.NavKey
 class AppNavigator(
     private val backStack: NavBackStack<NavKey>
 ) {
-//    fun goTo(destination: NavKey) {
-//        backStack.add(destination)
-//    } I'll probably use this later
+    fun goTo(destination: NavKey) {
+        backStack.add(destination)
+    }
 
     fun goBack() {
         backStack.removeLastOrNull()
     }
 
     fun switchTab(targetTab: Screen) {
-        if (targetTab == Screen.Home) {
+        if (targetTab == Screen.Events) {
             while (backStack.size > 1) goBack()
             return
         }
@@ -25,7 +25,7 @@ class AppNavigator(
             backStack.removeAt(existingIndex)
             backStack.add(targetTab)
         } else {
-            while (backStack.size > 1 && backStack.lastOrNull() != Screen.Home) goBack()
+            while (backStack.size > 1 && backStack.lastOrNull() != Screen.Events) goBack()
             backStack.add(targetTab)
         }
     }

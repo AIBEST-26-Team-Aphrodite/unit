@@ -2,7 +2,7 @@ package fs.cty.aphrodite.features.home.data
 
 import androidx.lifecycle.ViewModel
 import fs.cty.aphrodite.AphroditeApp
-import fs.cty.aphrodite.core.utils.NotificationService
+import fs.cty.aphrodite.core.notifications.NotificationService
 import fs.cty.aphrodite.core.utils.SnackbarManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
