@@ -139,7 +139,6 @@ async fn main() {
     let api_router = Router::new()
         .merge(endpoints::endpoints(&state))
         .with_state(state.clone())
-        // .layer(from_fn_with_state(state.clone(), jwt_headers_middleware))
         .layer(from_fn_with_state(state.clone(), logging_middleware))
         .layer(TraceLayer::new_for_http())
         .layer(cors);

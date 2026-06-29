@@ -147,6 +147,7 @@ async fn main() {
         .with_state(state.clone());
 
     log::info!("Binding and listening on {listener:?}");
+
     axum::serve(
         listener,
         router.into_make_service_with_connect_info::<SocketAddr>(),
