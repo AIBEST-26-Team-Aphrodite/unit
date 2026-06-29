@@ -112,6 +112,12 @@ async fn main() {
     )
     .await;
 
+    log::info!("running migrations!");
+    sqlx::migrate!("./../../../migrations")
+        .run(&db_pool)
+        .await
+        .expect("failed to run sql migrations");
+
     let state = AppState::new(AppStateInner {
         db_pool,
         kafka_producer,
