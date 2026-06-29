@@ -5,7 +5,7 @@ use uuid::Uuid;
 pub type NotificationSender = Sender<String>;
 
 pub struct ConnectionStore {
-    pub map: DashMap<Uuid, NotificationSender>,
+    map: DashMap<Uuid, (Uuid, Sender<String>)>,
 }
 
 impl ConnectionStore {
@@ -19,21 +19,28 @@ impl ConnectionStore {
         self.map.contains_key(user_id)
     }
 
-    pub fn connect(&self, user_id: Uuid, sender: NotificationSender) {
-        self.map.insert(user_id, sender);
+    pub fn connect(&self, user_id: Uuid, conn_id: Uuid, sender: NotificationSender) {
+        self.map.insert(user_id, (conn_id, sender));
     }
 
-    pub fn disconnect(&self, user_id: &Uuid) {
-        self.map.remove(user_id);
+    pub fn disconnect_if_match(&self, user_id: &Uuid, conn_id: Uuid) {
+        if let Some(lock) = self.map.get(user_id) {
+            let (active_conn_id, _) = lock.value().to_owned();
+            drop(lock);
+            if active_conn_id == conn_id {
+                self.map.remove(user_id);
+            }
+        }
     }
 
     pub async fn send_notification(&self, user_id: &Uuid, message: String) -> bool {
-        if let Some(sender) = self.map.get(user_id) {
+        if let Some(lock) = self.map.get(user_id) {
+            let (conn_id, sender) = lock.value().to_owned();
+            drop(lock);
             match sender.send(message).await {
                 Ok(_) => true,
                 Err(_) => {
-                    drop(sender);
-                    self.disconnect(user_id);
+                    self.disconnect_if_match(user_id, conn_id.to_owned());
                     false
                 }
             }

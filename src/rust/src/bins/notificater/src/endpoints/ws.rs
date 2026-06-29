@@ -14,6 +14,7 @@ use unit_macros::exn_error;
 use unit_middleware::logging_middleware::LoggingCTX;
 
 use crate::AppState;
+use uuid::Uuid;
 
 #[utoipa::path(
     post,
@@ -31,10 +32,7 @@ pub async fn ws_handler(
     Extension(logging_ctx): Extension<LoggingCTX>,
     ws: WebSocketUpgrade,
 ) -> exn::Result<Response, HttpError> {
-    if state.connection_store.is_connected(&claims.sub) {
-        exn::bail!(HttpError::BadRequest("user is already connected!".into()));
-    }
-
+    let connection_id = Uuid::new_v4();
     let (tx, rx) = mpsc::channel(256);
 
     let redis_key = format!("offline_notifications:{}", claims.sub);
@@ -56,11 +54,16 @@ pub async fn ws_handler(
         log::error!(ctx:serde = logging_ctx; "failed to delete cached notifications from redis: {err}");
     }
 
-    state.connection_store.connect(claims.sub, tx);
+    state
+        .connection_store
+        .connect(claims.sub, connection_id, tx);
 
     Ok(ws.on_upgrade(move |socket| async move {
         handle_socket(socket, rx, cached_msgs, logging_ctx).await;
-        state.connection_store.disconnect(&claims.sub);
+
+        state
+            .connection_store
+            .disconnect_if_match(&claims.sub, connection_id);
     }))
 }
 
