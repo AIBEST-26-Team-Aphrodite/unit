@@ -279,7 +279,7 @@ private fun EventDetailContent(
         // Student actions
         if (!isOwnEvent && isPublished) {
             when {
-                myRegistration == null -> {
+                myRegistration == null || myRegistration.status == RegistrationStatus.Cancelled.name.uppercase() -> {
                     AphroditeAnimatedButton(
                         onClick = onRegister,
                         modifier = Modifier.fillMaxWidth(),

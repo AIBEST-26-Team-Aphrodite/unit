@@ -34,6 +34,7 @@ import fs.cty.aphrodite.core.navigation.Screen
 import fs.cty.aphrodite.core.ui.elements.NotificationPermissionBanner
 import fs.cty.aphrodite.core.ui.elements.NotificationPermissionStatus
 import fs.cty.aphrodite.core.ui.elements.rememberNotificationPermissionState
+import fs.cty.aphrodite.core.ui.theme.EventBlue
 import fs.cty.aphrodite.core.utils.SessionState
 import org.koin.compose.navigation3.koinEntryProvider
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -67,7 +68,8 @@ fun AuthenticatedMainScreenLayout(session: SessionState.Authenticated) {
                 floatingActionButton = {
                     fabController.config?.let { config ->
                         FloatingActionButton(
-                            onClick = config.onClick
+                            onClick = config.onClick,
+                            containerColor = EventBlue
                         ) {
                             Icon(
                                 painter = painterResource(config.icon),

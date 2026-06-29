@@ -1,9 +1,14 @@
 package fs.cty.aphrodite.core.shell
 
+import android.app.ActivityManager
+import android.app.Application
+import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fs.cty.aphrodite.core.api.services.AuthService
 import fs.cty.aphrodite.core.api.storage.TokenRepository
+import fs.cty.aphrodite.core.notifications.UnitNotificationService
 import fs.cty.aphrodite.core.utils.SessionManager
 import fs.cty.aphrodite.core.utils.SessionState
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +21,7 @@ import org.koin.core.annotation.KoinViewModel
 
 @KoinViewModel
 class MainViewModel(
+    private val context: Application,
     sessionManager: SessionManager,
     private val tokenRepository: TokenRepository,
     private val authService: AuthService
@@ -39,5 +45,31 @@ class MainViewModel(
             val refreshToken = tokenRepository.getRefreshToken() ?: return@launch
             authService.refresh(refreshToken)
         }
+        viewModelScope.launch {
+            sessionManager.sessionState.collect { state ->
+                when (state) {
+                    is SessionState.Authenticated -> {
+                        if (!context.isServiceRunning(UnitNotificationService::class.java)) {
+                            context.startForegroundService(
+                                Intent(context, UnitNotificationService::class.java)
+                            )
+                        }
+                    }
+
+                    is SessionState.Unauthenticated -> context.stopService(
+                        Intent(context, UnitNotificationService::class.java)
+                    )
+
+                    is SessionState.Initializing -> Unit
+                }
+            }
+        }
     }
+}
+
+private fun Context.isServiceRunning(serviceClass: Class<*>): Boolean {
+    val manager = getSystemService(ActivityManager::class.java)
+    @Suppress("DEPRECATION") /* https://tenor.com/rpGPwKx9N0s.gif */
+    return manager.getRunningServices(Int.MAX_VALUE)
+        .any { it.service.className == serviceClass.name }
 }

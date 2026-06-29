@@ -23,17 +23,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-//        lifecycleScope.launch {
-//            KoinPlatform.getKoin().let { koin ->
-//                koin.instanceRegistry.instances.entries
-//                    .sortedBy { it.key }
-//                    .forEach { (key, instance) ->
-//                        Log.d("KOIN_GRAPH", "[$key] -> ${instance.beanDefinition}")
-//                    }
-//            }
-//        }
-
         setContent {
             val snackbarHostState = remember { SnackbarHostState() }
 
@@ -59,11 +48,4 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-//        StrictMode.setThreadPolicy(
-//            StrictMode.ThreadPolicy.Builder()
-//                .detectAll()
-//                .penaltyDeath()
-//                .build()
-//        )
 }

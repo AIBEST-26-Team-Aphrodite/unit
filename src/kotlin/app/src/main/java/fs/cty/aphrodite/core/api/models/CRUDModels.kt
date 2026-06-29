@@ -127,7 +127,7 @@ sealed class PostRegistrationResponse {
 }
 
 @Serializable
-enum class RegistrationStatus { Confirmed, Waitlisted }
+enum class RegistrationStatus { Confirmed, Waitlisted, Cancelled }
 //#endregion
 
 //#region GET /events/{event_id}/registrations & /waitlist
