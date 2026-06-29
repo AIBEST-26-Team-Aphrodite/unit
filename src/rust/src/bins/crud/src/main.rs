@@ -112,6 +112,12 @@ async fn main() {
     )
     .await;
 
+    log::info!("running migrations!");
+    sqlx::migrate!("./../../../migrations")
+        .run(&db_pool)
+        .await
+        .expect("failed to run sql migrations");
+
     let state = AppState::new(AppStateInner {
         db_pool,
         kafka_producer,
@@ -141,6 +147,7 @@ async fn main() {
         .with_state(state.clone());
 
     log::info!("Binding and listening on {listener:?}");
+
     axum::serve(
         listener,
         router.into_make_service_with_connect_info::<SocketAddr>(),

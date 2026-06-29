@@ -1,4 +1,4 @@
-package fs.cty.aphrodite.core.utils
+package fs.cty.aphrodite.core.notifications
 
 import android.annotation.SuppressLint
 import android.app.PendingIntent

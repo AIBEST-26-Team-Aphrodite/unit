@@ -7,5 +7,5 @@ pub mod ws;
 use ws::ws_handler;
 
 pub fn endpoints(_state: &AppState) -> Router<AppState> {
-    Router::new().route("/", any(ws_handler))
+    Router::new().route("/ws", any(ws_handler))
 }

@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -24,8 +23,6 @@ import androidx.compose.ui.unit.dp
 import fs.cty.aphrodite.core.ui.theme.Mist
 import fs.cty.aphrodite.core.ui.theme.RoseDark
 import fs.cty.aphrodite.core.ui.theme.RosePrimary
-import kotlinx.coroutines.android.awaitFrame
-import kotlinx.coroutines.launch
 
 @Composable
 fun AphroditeTextField(
@@ -43,7 +40,6 @@ fun AphroditeTextField(
     supportingText: @Composable (() -> Unit)? = null,
     onFocusLost: (() -> Unit)? = null
 ) {
-    val scope = rememberCoroutineScope()
     var wasFocused by remember { mutableStateOf(false) }
 
     OutlinedTextField(
@@ -79,11 +75,6 @@ fun AphroditeTextField(
             .onFocusChanged { focusState ->
                 if (focusState.isFocused) {
                     wasFocused = true
-
-                    scope.launch {
-                        awaitFrame()
-                        bringIntoViewRequester.bringIntoView()
-                    }
                 } else if (wasFocused) {
                     onFocusLost?.invoke()
                 }

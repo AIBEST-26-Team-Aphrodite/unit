@@ -169,6 +169,7 @@ async fn main() {
     tokio::spawn(create_background_kafka_consumer(state.clone()));
 
     log::info!("Binding and listening on {listener:?}");
+
     axum::serve(
         listener,
         router.into_make_service_with_connect_info::<SocketAddr>(),

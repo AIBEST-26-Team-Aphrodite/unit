@@ -111,7 +111,7 @@ fun EventDetailScreen(
                 val event = uiState.event
                 EventDetailContent(
                     event = event,
-                    myRegistration = uiState.myRegistration,
+                    myRegistrations = uiState.myRegistrations,
                     userId = userId,
                     isOrganizer = isOrganizer,
                     onRegister = onRegister,
@@ -166,7 +166,7 @@ fun EventDetailScreen(
 @Composable
 private fun EventDetailContent(
     event: GetEventDetailResponse.Success,
-    myRegistration: MyRegistrationEntry?,
+    myRegistrations: List<MyRegistrationEntry>,
     userId: Uuid,
     isOrganizer: Boolean,
     onRegister: () -> Unit,
@@ -278,8 +278,18 @@ private fun EventDetailContent(
 
         // Student actions
         if (!isOwnEvent && isPublished) {
+            val confirmedString = RegistrationStatus.Confirmed.name.uppercase()
+            val waitlistedString = RegistrationStatus.Waitlisted.name.uppercase()
+            val cancelledString = RegistrationStatus.Cancelled.name.uppercase()
+
+            val hasConfirmed = myRegistrations.any { it.status == confirmedString }
+            val waitlistedRegistration = myRegistrations.find { it.status == waitlistedString }
+
+            val canRegister =
+                myRegistrations.isEmpty() || myRegistrations.all { it.status == cancelledString }
+
             when {
-                myRegistration == null -> {
+                canRegister -> {
                     AphroditeAnimatedButton(
                         onClick = onRegister,
                         modifier = Modifier.fillMaxWidth(),
@@ -289,7 +299,7 @@ private fun EventDetailContent(
                     )
                 }
 
-                myRegistration.status == RegistrationStatus.Confirmed.name.uppercase() -> {
+                hasConfirmed -> {
                     AphroditeGenericActionButton(
                         onClick = onCancelRegistration,
                         modifier = Modifier.fillMaxWidth(),
@@ -297,27 +307,29 @@ private fun EventDetailContent(
                     )
                 }
 
-                myRegistration.status == RegistrationStatus.Waitlisted.name.uppercase() -> {
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.waitlist_position,
-                                myRegistration.waitlistPosition ?: 0
-                            ),
-                            modifier = Modifier.padding(12.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                waitlistedRegistration != null -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = MaterialTheme.shapes.medium,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.waitlist_position,
+                                    waitlistedRegistration.waitlistPosition ?: 0
+                                ),
+                                modifier = Modifier.padding(12.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                        AphroditeGenericActionButton(
+                            onClick = onCancelRegistration,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = stringResource(R.string.leave_waitlist)
                         )
                     }
-                    AphroditeGenericActionButton(
-                        onClick = onCancelRegistration,
-                        modifier = Modifier.fillMaxWidth(),
-                        label = stringResource(R.string.leave_waitlist)
-                    )
                 }
             }
         }
