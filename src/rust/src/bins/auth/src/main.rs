@@ -113,6 +113,12 @@ async fn main() {
     )
     .await;
 
+    log::info!("running migrations!");
+    sqlx::migrate!("./../../../migrations")
+        .run(&db_pool)
+        .await
+        .expect("failed to run sql migrations");
+
     let ec_key_pair = generate_rsa_keypair().expect("failed to generate rsa key pair in init");
     let argon2 = Argon2::default();
     let state = AppState::new(AppStateInner {
