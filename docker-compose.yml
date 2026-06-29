@@ -1,4 +1,13 @@
 services:
+  frontend:
+    build:
+      context: src/vue
+      dockerfile: Dockerfile
+    container_name: unit-frontend
+    ports:
+      - "${UNIT_FRONTEND_PORT:-3100}:3000"
+    restart: unless-stopped
+
   migrate:
     image: alpine:3.24
     container_name: unit-migrate
@@ -76,7 +85,7 @@ services:
       - unit-internal
       - gateway
     restart: unless-stopped
-      
+
   postgres:
     image: postgres:18.4-alpine
     container_name: unit-postgres
