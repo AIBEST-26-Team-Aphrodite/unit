@@ -5,10 +5,14 @@ use axum::{
 };
 use exn::{ResultExt, bail};
 use unit_auth::{JWTClaims, ORGANIZER};
-use unit_crud::events::cancel_event::cancel_event;
+use unit_crud::events::{
+    cancel_event::cancel_event, get_event::get_event,
+    get_registrated_user_ids_for_event::get_registrated_user_ids_for_events,
+};
 use unit_http_error::HttpError;
 use unit_macros::exn_error;
 use unit_middleware::logging_middleware::LoggingCTX;
+use unit_notifications::{Notification, send_notification};
 use uuid::Uuid;
 
 use unit_schemas::crud::post_events_event_id_cancel::Res;
@@ -49,6 +53,28 @@ pub async fn post_events_event_id_cancel(
         bail!(HttpError::NotFound(
             "Event not found, unauthorized, or it is already published".into()
         ));
+    }
+
+    let user_ids = get_registrated_user_ids_for_events(&event_id, &state.db_pool)
+        .await
+        .or_raise(|| HttpError::Internal("db error".into()))?;
+
+    let Some(event) = get_event(&event_id, &state.db_pool)
+        .await
+        .or_raise(|| HttpError::Internal("db error".into()))?
+    else {
+        bail!(HttpError::NotFound("event not found".into()));
+    };
+
+    log::info!("sending bulk notifications to: {user_ids:?}");
+    for user_id in user_ids {
+        let _ = send_notification(
+            &state.kafka_producer,
+            &state.env.kafka_notifications_topic,
+            user_id,
+            Notification::EventCancelled(format!("The event {} was cancelled!", event.title)),
+        )
+        .await;
     }
 
     log::info!(ctx:serde = logging_ctx; "Successfully canceled event with id: {event_id}");

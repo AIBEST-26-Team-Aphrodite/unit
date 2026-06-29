@@ -11,6 +11,7 @@ use uuid::Uuid;
 #[derive(Deserialize, Serialize)]
 pub enum Notification {
     RegistrationConfirmed(String),
+    EventCancelled(String),
 }
 
 #[derive(thiserror::Error, Debug)]

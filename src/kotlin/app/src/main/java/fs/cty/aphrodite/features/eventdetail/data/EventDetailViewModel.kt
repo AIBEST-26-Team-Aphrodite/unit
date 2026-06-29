@@ -79,15 +79,17 @@ class EventDetailViewModel(
             eventResult.fold(onSuccess = { eventResponse ->
                 when (eventResponse) {
                     is GetEventDetailResponse.Success -> {
-                        val myRegistration = registrationsResult.getOrNull()?.let { response ->
+                        val myRegistrations = registrationsResult.getOrNull()?.let { response ->
                             when (response) {
-                                is GetMyRegistrationsResponse.Success -> response.registrations.find { it.eventId == eventId }
-
-                                is GetMyRegistrationsResponse.Failure -> null
+                                is GetMyRegistrationsResponse.Success -> {
+                                    response.registrations.filter { it.eventId == eventId }
+                                }
+                                // If the registration request failed, treat it as an empty list for the UI
+                                is GetMyRegistrationsResponse.Failure -> emptyList()
                             }
-                        }
+                        } ?: emptyList()
                         _uiState.value = EventDetailUIState.Success(
-                            event = eventResponse, myRegistration = myRegistration
+                            event = eventResponse, myRegistrations = myRegistrations
                         )
                     }
 
@@ -118,6 +120,7 @@ class EventDetailViewModel(
                         val message = when (response.status) {
                             RegistrationStatus.Confirmed -> SnackbarMessage.RegistrationConfirmed
                             RegistrationStatus.Waitlisted -> SnackbarMessage.RegistrationWaitlisted
+                            else -> SnackbarMessage.RegistrationCancelled
                         }
                         _navEvents.send(EventDetailNavEvent.ShowSnackbar(message))
                         loadDetail()
@@ -139,25 +142,35 @@ class EventDetailViewModel(
 
     fun onCancelRegistration() {
         val state = _uiState.value as? EventDetailUIState.Success ?: return
-        val registrationId = state.myRegistration?.id ?: return
-        viewModelScope.launch(Dispatchers.IO) {
-            service.cancelRegistration(registrationId).fold(onSuccess = { response ->
-                val message = when (response) {
-                    is DeleteRegistrationResponse.Success -> {
-                        SnackbarMessage.RegistrationCancelled
-                    }
 
-                    is DeleteRegistrationResponse.Failure -> {
-                        SnackbarMessage.APIError(response.error)
+        val confirmedRegistration =
+            state.myRegistrations.find { it.status == RegistrationStatus.Confirmed.name.uppercase() }
+
+        val registrationId = confirmedRegistration?.id ?: return
+
+        viewModelScope.launch(Dispatchers.IO) {
+            service.cancelRegistration(registrationId).fold(
+                onSuccess = { response ->
+                    val message = when (response) {
+                        is DeleteRegistrationResponse.Success -> {
+                            SnackbarMessage.RegistrationCancelled
+                        }
+
+                        is DeleteRegistrationResponse.Failure -> {
+                            SnackbarMessage.APIError(response.error)
+                        }
                     }
+                    _navEvents.send(EventDetailNavEvent.ShowSnackbar(message))
+
+                    // Refresh to update the registration list statuses
+                    loadDetail()
+                },
+                onFailure = {
+                    _navEvents.send(
+                        EventDetailNavEvent.ShowSnackbar(SnackbarMessage.APIError(it.message))
+                    )
                 }
-                _navEvents.send(EventDetailNavEvent.ShowSnackbar(message))
-                loadDetail()
-            }, onFailure = {
-                _navEvents.send(
-                    EventDetailNavEvent.ShowSnackbar(SnackbarMessage.APIError(it.message))
-                )
-            })
+            )
         }
     }
     //#endregion

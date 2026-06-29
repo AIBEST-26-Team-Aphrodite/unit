@@ -7,7 +7,7 @@ sealed interface EventDetailUIState {
     data object Loading : EventDetailUIState
     data class Success(
         val event: GetEventDetailResponse.Success,
-        val myRegistration: MyRegistrationEntry?
+        val myRegistrations: List<MyRegistrationEntry>
     ) : EventDetailUIState
 
     data class Error(val message: String) : EventDetailUIState
