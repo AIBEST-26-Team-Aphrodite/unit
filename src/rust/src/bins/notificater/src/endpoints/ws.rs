@@ -17,7 +17,7 @@ use crate::AppState;
 
 #[utoipa::path(
     post,
-    path = "/",
+    path = "/ws",
     description = "This endpoint is a WS, it sends notifications aimed at the user",
     params(
       ("X-Gateway-sub" = String, Header, description = "the user_id"),
