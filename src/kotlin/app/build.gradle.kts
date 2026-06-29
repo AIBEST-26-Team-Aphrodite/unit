@@ -6,9 +6,7 @@ plugins {
     alias(libs.plugins.koin.compiler)
 }
 
-kotlin {
-    jvmToolchain(21)
-}
+kotlin.jvmToolchain(21)
 
 koinCompiler {
     compileSafety = true
@@ -27,13 +25,30 @@ android {
         minSdk = 29
         targetSdk = 37
         versionCode = 1
-        versionName = "0.1.2"
+        versionName = "0.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val envStoreFile = System.getenv("RELEASE_STORE_FILE")
+            if (envStoreFile != null) {
+                storeFile = file(envStoreFile)
+                storePassword = System.getenv("RELEASE_STORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+
+                enableV2Signing = true
+                enableV3Signing = true
+                enableV4Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             optimization {
                 enable = false
             }
@@ -65,6 +80,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.datastore.tink)
     implementation(libs.accompanist.permissions)
+    implementation(libs.kotlinx.datetime)
 
     // navigation
     implementation(libs.androidx.navigation3.runtime)

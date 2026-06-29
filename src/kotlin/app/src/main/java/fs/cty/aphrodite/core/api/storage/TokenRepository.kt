@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.crypto.tink.Aead
 import com.google.crypto.tink.RegistryConfiguration
-import com.google.crypto.tink.aead.AeadConfig
 import com.google.crypto.tink.aead.AesGcmKeyManager
 import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import fs.cty.aphrodite.core.utils.EncryptedPreferencesSerializer
@@ -26,9 +25,7 @@ import java.io.File
 class TokenRepository(
     private val context: Context
 ) {
-
     private val aead: Aead by lazy {
-        AeadConfig.register()
         AndroidKeysetManager.Builder()
             .withSharedPref(context, "tink_master_keyset", "tink_keyset")
             .withKeyTemplate(AesGcmKeyManager.aes256GcmTemplate())

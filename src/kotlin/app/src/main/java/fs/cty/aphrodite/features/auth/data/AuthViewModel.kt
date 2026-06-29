@@ -2,6 +2,7 @@ package fs.cty.aphrodite.features.auth.data
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fs.cty.aphrodite.core.api.models.AuthResponse
 import fs.cty.aphrodite.core.api.models.LoginRequest
 import fs.cty.aphrodite.core.api.models.RegisterRequest
 import fs.cty.aphrodite.core.api.services.AuthService
@@ -16,29 +17,29 @@ import org.koin.core.annotation.KoinViewModel
 class AuthViewModel(
     private val authService: AuthService
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(AuthState())
-    val uiState: StateFlow<AuthState> = _uiState.asStateFlow()
+    private val _authState = MutableStateFlow(AuthState())
+    val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
     private fun String.toStateValue(): String? = this.ifBlank { null }
 
-    fun onNameChanged(name: String) = _uiState.update {
+    fun onNameChanged(name: String) = _authState.update {
         it.copy(name = name.toStateValue(), backendError = null)
     }
 
-    fun onEmailChanged(email: String) = _uiState.update {
+    fun onEmailChanged(email: String) = _authState.update {
         it.copy(email = email.toStateValue(), backendError = null)
     }
 
-    fun onPasswordChanged(pass: String) = _uiState.update {
+    fun onPasswordChanged(pass: String) = _authState.update {
         it.copy(password = pass.toStateValue(), backendError = null)
     }
 
-    fun onConfirmPasswordChanged(pass: String) = _uiState.update {
+    fun onConfirmPasswordChanged(pass: String) = _authState.update {
         it.copy(confirmPassword = pass.toStateValue(), backendError = null)
     }
 
     fun toggleMode() {
-        _uiState.update {
+        _authState.update {
             it.copy(
                 authMode = if (it.authMode == AuthMode.Login) AuthMode.Register else AuthMode.Login,
                 backendError = null,
@@ -48,14 +49,14 @@ class AuthViewModel(
     }
 
     fun submit() {
-        val currentState = _uiState.value
+        val currentState = _authState.value
 
         val name = currentState.name.orEmpty()
         val email = currentState.email.orEmpty()
         val password = currentState.password.orEmpty()
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, backendError = null) }
+            _authState.update { it.copy(isLoading = true, backendError = null) }
 
             val result = if (currentState.authMode == AuthMode.Login) {
                 val request = LoginRequest(email, password)
@@ -66,12 +67,22 @@ class AuthViewModel(
             }
 
             result.fold(
-                onSuccess = {},
+                onSuccess = { authResponse ->
+                    if (authResponse is AuthResponse.Failure) {
+                        _authState.update {
+                            it.copy(
+                                isLoading = false,
+                                backendError = authResponse.error
+                            )
+                        }
+                    }
+                },
                 onFailure = { exception ->
-                    _uiState.update {
+                    _authState.update {
                         it.copy(
                             isLoading = false,
-                            backendError = exception.message ?: "Unknown authentication error" // TODO: make this a string resource
+                            backendError = exception.message
+                                ?: "Unknown authentication error" // TODO: make this a string resource
                         )
                     }
                 }
