@@ -29,7 +29,7 @@ class AphroditeApp : Application() {
             androidLogger(Level.DEBUG)
             monitoring()
 
-            modules(navigationModule/*, viewModelModule*/)
+            modules(navigationModule)
         }
     }
 
@@ -39,16 +39,16 @@ class AphroditeApp : Application() {
     }
 
     object Channels {
-        const val UPDATES = "counter_channel"
+        const val UPDATES = "ws_notification_channel"
 
         val all: (Context) -> List<NotificationChannel> = { context ->
             listOf(
                 NotificationChannel(
                     UPDATES,
-                    context.getString(R.string.notification_channel_name),
+                    context.getString(R.string.ws_notification_channel_name),
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = context.getString(R.string.notification_channel_description)
+                    description = context.getString(R.string.ws_notification_channel_description)
                 }
             )
         }

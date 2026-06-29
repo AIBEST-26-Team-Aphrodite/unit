@@ -14,6 +14,7 @@ import fs.cty.aphrodite.core.utils.SnackbarManager
 import fs.cty.aphrodite.core.utils.SnackbarMessage
 import fs.cty.aphrodite.features.eventdetail.data.EventDetailNavEvent
 import fs.cty.aphrodite.features.eventdetail.data.EventDetailViewModel
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.uuid.ExperimentalUuidApi
@@ -61,7 +62,9 @@ fun EventDetailScreenRoute(
                         is SnackbarMessage.APIError -> msg.raw ?: genericError
                         else -> snackbarMessages[msg] ?: genericError
                     }
-                    SnackbarManager.showMessage(text)
+                    launch {
+                        SnackbarManager.showMessage(text)
+                    }
                 }
             }
         }

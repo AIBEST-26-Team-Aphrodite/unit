@@ -3,8 +3,9 @@
     <string name="click_me">Click me!</string>
     <string name="notifications_are_disabled_you_might_miss_updates">Notifications are disabled - you might miss important updates!</string>
     <string name="go_to_settings">Go to settings</string>
-    <string name="notification_channel_name">Updates</string>
-    <string name="notification_channel_description">General application state updates</string>
+    <string name="ws_notification_channel_name">General notifications</string>
+    <string name="ws_notification_channel_description">Queuing system updates</string>
+    <string name="foreground_notification_friendly_message">We\'re waiting for the magic to happen! :)</string>
     <string name="events">Events</string>
     <string name="registrations">Registrations</string>
     <string name="account">Account</string>

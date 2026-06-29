@@ -9,6 +9,7 @@ import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import org.koin.core.annotation.Module
@@ -32,6 +33,7 @@ class NetworkModule {
         json: Json
     ): HttpClient {
         return HttpClient(OkHttp) {
+            install(WebSockets)
             install(ContentNegotiation) { json(json) }
             install(Auth) {
                 bearer {

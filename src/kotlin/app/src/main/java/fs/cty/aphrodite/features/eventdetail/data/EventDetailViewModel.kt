@@ -14,6 +14,7 @@ import fs.cty.aphrodite.core.api.models.PutEventResponse
 import fs.cty.aphrodite.core.api.models.RegistrationStatus
 import fs.cty.aphrodite.core.api.services.CRUDService
 import fs.cty.aphrodite.core.utils.EventsRefreshSignal
+import fs.cty.aphrodite.core.utils.SnackbarManager
 import fs.cty.aphrodite.core.utils.SnackbarMessage
 import fs.cty.aphrodite.features.events.data.EventFormState
 import kotlinx.coroutines.Dispatchers
@@ -118,6 +119,7 @@ class EventDetailViewModel(
                         val message = when (response.status) {
                             RegistrationStatus.Confirmed -> SnackbarMessage.RegistrationConfirmed
                             RegistrationStatus.Waitlisted -> SnackbarMessage.RegistrationWaitlisted
+                            else -> SnackbarMessage.RegistrationCancelled
                         }
                         _navEvents.send(EventDetailNavEvent.ShowSnackbar(message))
                         loadDetail()

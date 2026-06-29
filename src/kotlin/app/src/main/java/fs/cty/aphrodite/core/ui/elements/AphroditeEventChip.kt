@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fs.cty.aphrodite.core.ui.theme.SuccessGreen
 
 // TODO: ask the backend guys for proper enum status values
 
@@ -14,7 +15,7 @@ import androidx.compose.ui.unit.dp
 fun EventStatusChip(status: String) {
     val containerColor = when (status.uppercase()) {
         "DRAFT" -> MaterialTheme.colorScheme.secondaryContainer
-        "PUBLISHED" -> MaterialTheme.colorScheme.primaryContainer
+        "PUBLISHED" -> SuccessGreen
         "CANCELLED" -> MaterialTheme.colorScheme.errorContainer
         else -> MaterialTheme.colorScheme.surfaceVariant
     }
