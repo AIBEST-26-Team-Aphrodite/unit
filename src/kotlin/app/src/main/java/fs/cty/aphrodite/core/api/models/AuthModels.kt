@@ -17,14 +17,18 @@ data class LoginRequest(
 )
 
 @Serializable
-sealed class AuthResponse {
-    @Serializable
-    data class Success(
-        @SerialName("access_token") val accessToken: String,
-        @SerialName("refresh_token") val refreshToken: String,
-    ) : AuthResponse()
+data class AuthSuccessResponse(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String,
+)
 
-    @Serializable
+@Serializable
+data class AuthErrorResponse(
+    val error: String
+)
+
+sealed class AuthResponse {
+    data class Success(val accessToken: String, val refreshToken: String) : AuthResponse()
     data class Failure(val error: String) : AuthResponse()
 }
 
@@ -34,12 +38,11 @@ data class RefreshRequest(
 )
 
 @Serializable
-sealed class RefreshResponse {
-    @Serializable
-    data class Success(
-        @SerialName("access_token") val accessToken: String
-    ) : RefreshResponse()
+data class RefreshSuccessResponse(
+    @SerialName("access_token") val accessToken: String
+)
 
-    @Serializable
+sealed class RefreshResponse {
+    data class Success(val accessToken: String) : RefreshResponse()
     data object Failure : RefreshResponse()
 }

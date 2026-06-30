@@ -78,15 +78,17 @@ fun AphroditeAnimatedButton(
             .height(52.dp)
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    brush = if (enabled) {
-                        Brush.linearGradient(listOf(animatedColor1, animatedColor2))
-                    } else {
-                        Brush.linearGradient(listOf(Mist, Ink))
-                    }
-                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(
+                        if (enabled) {
+                            Modifier.background(
+                                brush = Brush.linearGradient(listOf(animatedColor1, animatedColor2))
+                            )
+                        } else {
+                            Modifier.background(color = RoseLight)
+                        }
+                    ),
             contentAlignment = Alignment.Center
         ) {
             if (isLoading) {
