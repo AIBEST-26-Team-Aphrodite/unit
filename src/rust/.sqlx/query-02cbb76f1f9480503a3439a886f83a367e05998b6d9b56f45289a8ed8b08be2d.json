@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT *\n            FROM events \n            WHERE status = 'PUBLISHED' \n            ORDER BY starts_at ASC;\n        ",
+  "query": "\n            SELECT *\n            FROM events \n            WHERE status = 'PUBLISHED' OR organizer_id = $1 \n            ORDER BY starts_at ASC\n            LIMIT $2 OFFSET $3;\n        ",
   "describe": {
     "columns": [
       {
@@ -126,7 +126,11 @@
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
     },
     "nullable": [
       false,
@@ -142,5 +146,5 @@
       false
     ]
   },
-  "hash": "daca48607b0df8b9a8c57b3fc93e2607f78e896a6c06afbb0bf013e6ce3834bc"
+  "hash": "02cbb76f1f9480503a3439a886f83a367e05998b6d9b56f45289a8ed8b08be2d"
 }

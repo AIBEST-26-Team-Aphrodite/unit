@@ -15,6 +15,8 @@ pub struct UserRegistration {
 
 pub async fn get_user_registrations(
     user_id: &Uuid,
+    limit: i64,
+    offset: i64,
     db_pool: &Pool<Postgres>,
 ) -> Result<Vec<UserRegistration>, sqlx::Error> {
     let registrations = sqlx::query_as!(
@@ -38,9 +40,13 @@ pub async fn get_user_registrations(
             FROM registrations r
             JOIN events e ON r.event_id = e.id
             LEFT JOIN WaitlistPositions wp ON r.id = wp.id
-            WHERE r.user_id = $1;
+            WHERE r.user_id = $1
+            ORDER BY r.created_at DESC
+            LIMIT $2 OFFSET $3;
         "#,
-        user_id
+        user_id,
+        limit,
+        offset,
     )
     .fetch_all(db_pool)
     .await?;

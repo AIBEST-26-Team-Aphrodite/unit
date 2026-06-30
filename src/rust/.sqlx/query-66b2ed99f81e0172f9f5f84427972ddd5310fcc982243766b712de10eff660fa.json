@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT r.id AS registration_id, u.id AS user_id, u.name, u.email, r.created_at\n            FROM registrations r\n            JOIN users u ON r.user_id = u.id\n            JOIN events e ON r.event_id = e.id\n            WHERE r.event_id = $1 AND e.organizer_id = $2 AND r.status = 'CONFIRMED'\n            ORDER BY r.created_at ASC;\n        ",
+  "query": "\n            SELECT r.id AS registration_id, u.id AS user_id, u.name, u.email, r.created_at\n            FROM registrations r\n            JOIN users u ON r.user_id = u.id\n            JOIN events e ON r.event_id = e.id\n            WHERE r.event_id = $1 AND e.organizer_id = $2 AND r.status = 'WAITLISTED'\n            ORDER BY r.created_at ASC\n            LIMIT $3 OFFSET $4;\n        ",
   "describe": {
     "columns": [
       {
@@ -62,7 +62,9 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "Uuid",
+        "Int8",
+        "Int8"
       ]
     },
     "nullable": [
@@ -73,5 +75,5 @@
       false
     ]
   },
-  "hash": "b9afda704bee2d255e87b5a4f571eb4e57f920eb51e4ccdbb2d6bc98eb66acd4"
+  "hash": "66b2ed99f81e0172f9f5f84427972ddd5310fcc982243766b712de10eff660fa"
 }

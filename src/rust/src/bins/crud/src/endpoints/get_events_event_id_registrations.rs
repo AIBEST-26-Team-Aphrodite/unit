@@ -1,7 +1,7 @@
 use crate::AppState;
 use axum::{
     Extension, Json,
-    extract::{Path, State},
+    extract::{Path, Query, State},
 };
 use exn::{ResultExt, bail};
 use unit_auth::{JWTClaims, ORGANIZER};
@@ -10,7 +10,7 @@ use unit_http_error::HttpError;
 use unit_macros::exn_error;
 use unit_middleware::logging_middleware::LoggingCTX;
 
-use unit_schemas::crud::get_events_event_id_registrations::{Res, ResRegistration};
+use unit_schemas::crud::get_events_event_id_registrations::{Params, Res, ResRegistration};
 use uuid::Uuid;
 
 #[utoipa::path(
@@ -20,6 +20,7 @@ use uuid::Uuid;
         (status = 200, body = Res, description = "Registrations successfully sent"),
     ),
     params(
+        Params,
         ("event_id" = Uuid, Path, description = "The unique identifier of the event"),
         ("X-Gateway-sub" = Uuid, Header, description = "the user id"),
         ("X-Gateway-roles" = String, Header, description = "the user roles (JSON array string)", example = "[\"organizer\"]"),
@@ -31,6 +32,7 @@ use uuid::Uuid;
 pub async fn get_events_event_id_registrations(
     Path(event_id): Path<Uuid>,
     State(state): State<AppState>,
+    Query(params): Query<Params>,
     Extension(claims): Extension<JWTClaims>,
     Extension(logging_ctx): Extension<LoggingCTX>,
 ) -> exn::Result<Json<Res>, HttpError> {
@@ -39,8 +41,14 @@ pub async fn get_events_event_id_registrations(
     }
     let organizer_id = claims.sub;
 
+    let (limit, offset) = {
+        let per_page = params.per_page.unwrap_or(10).clamp(1, 30);
+        let page = params.page.unwrap_or(1).max(1);
+        (per_page, (page - 1) * per_page)
+    };
+
     let registrations: Vec<_> =
-        get_confirmed_registrations(&event_id, &organizer_id, &state.db_pool)
+        get_confirmed_registrations(&event_id, &organizer_id, limit, offset, &state.db_pool)
             .await
             .or_raise(|| HttpError::Internal("db error".into()))?
             .into_iter()
