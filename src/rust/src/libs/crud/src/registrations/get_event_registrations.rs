@@ -14,6 +14,8 @@ pub struct RegistrationDetail {
 pub async fn get_confirmed_registrations(
     event_id: &Uuid,
     organizer_id: &Uuid,
+    limit: i64,
+    offset: i64,
     db_pool: &Pool<Postgres>,
 ) -> Result<Vec<RegistrationDetail>, sqlx::Error> {
     let list = sqlx::query_as!(
@@ -24,10 +26,13 @@ pub async fn get_confirmed_registrations(
             JOIN users u ON r.user_id = u.id
             JOIN events e ON r.event_id = e.id
             WHERE r.event_id = $1 AND e.organizer_id = $2 AND r.status = 'CONFIRMED'
-            ORDER BY r.created_at ASC;
+            ORDER BY r.created_at ASC
+            LIMIT $3 OFFSET $4;
         "#,
         event_id,
-        organizer_id
+        organizer_id,
+        limit,
+        offset
     )
     .fetch_all(db_pool)
     .await?;
@@ -38,6 +43,8 @@ pub async fn get_confirmed_registrations(
 pub async fn get_waitlisted_registrations(
     event_id: &Uuid,
     organizer_id: &Uuid,
+    limit: i64,
+    offset: i64,
     db_pool: &Pool<Postgres>,
 ) -> Result<Vec<RegistrationDetail>, sqlx::Error> {
     let list = sqlx::query_as!(
@@ -48,10 +55,13 @@ pub async fn get_waitlisted_registrations(
             JOIN users u ON r.user_id = u.id
             JOIN events e ON r.event_id = e.id
             WHERE r.event_id = $1 AND e.organizer_id = $2 AND r.status = 'WAITLISTED'
-            ORDER BY r.created_at ASC;
+            ORDER BY r.created_at ASC
+            LIMIT $3 OFFSET $4;
         "#,
         event_id,
-        organizer_id
+        organizer_id,
+        limit,
+        offset
     )
     .fetch_all(db_pool)
     .await?;

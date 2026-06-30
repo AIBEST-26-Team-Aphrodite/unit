@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use utoipa::ToSchema;
+use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 // #[derive(Serialize, Deserialize, ToSchema)]
@@ -21,4 +21,12 @@ pub struct ResRegistration {
     pub name: String,
     pub email: String,
     pub created_at: DateTime<Utc>,
+}
+
+#[derive(Serialize, Deserialize, ToSchema, Debug, IntoParams)]
+#[schema(as = Get::Events::EventId::Waitlist::Params)]
+#[into_params(parameter_in = Query)]
+pub struct Params {
+    pub page: Option<i64>,
+    pub per_page: Option<i64>,
 }
