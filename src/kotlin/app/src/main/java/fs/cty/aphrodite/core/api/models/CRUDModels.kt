@@ -169,7 +169,10 @@ data class MyRegistrationEntry(
     val status: String,
     @SerialName("waitlist_position") val waitlistPosition: Long? = null,
     @SerialName("created_at") val createdAt: Instant,
-)
+) {
+    val isActive = status == RegistrationStatus.Confirmed.name.uppercase() ||
+            status == RegistrationStatus.Waitlisted.name.uppercase()
+}
 //#endregion
 
 //#region DELETE /registrations/{registration_id}

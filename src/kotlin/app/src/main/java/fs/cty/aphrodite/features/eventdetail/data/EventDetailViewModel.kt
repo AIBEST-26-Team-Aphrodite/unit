@@ -143,10 +143,9 @@ class EventDetailViewModel(
     fun onCancelRegistration() {
         val state = _uiState.value as? EventDetailUIState.Success ?: return
 
-        val confirmedRegistration =
-            state.myRegistrations.find { it.status == RegistrationStatus.Confirmed.name.uppercase() }
+        val activeRegistration = state.myRegistrations.find { it.isActive }
 
-        val registrationId = confirmedRegistration?.id ?: return
+        val registrationId = activeRegistration?.id ?: return
 
         viewModelScope.launch(Dispatchers.IO) {
             service.cancelRegistration(registrationId).fold(
