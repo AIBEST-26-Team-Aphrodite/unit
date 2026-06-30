@@ -46,9 +46,9 @@ class MainViewModel(
             authService.refresh(refreshToken)
         }
         viewModelScope.launch {
-            sessionManager.sessionState.collect { state ->
+            uiState.collect { state ->
                 when (state) {
-                    is SessionState.Authenticated -> {
+                    is RootUIState.Authenticated -> {
                         if (!context.isServiceRunning(UnitNotificationService::class.java)) {
                             context.startForegroundService(
                                 Intent(context, UnitNotificationService::class.java)
@@ -56,11 +56,11 @@ class MainViewModel(
                         }
                     }
 
-                    is SessionState.Unauthenticated -> context.stopService(
+                    is RootUIState.Unauthenticated -> context.stopService(
                         Intent(context, UnitNotificationService::class.java)
                     )
 
-                    is SessionState.Initializing -> Unit
+                    is RootUIState.Initializing -> Unit
                 }
             }
         }

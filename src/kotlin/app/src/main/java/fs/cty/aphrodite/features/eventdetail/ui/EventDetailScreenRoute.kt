@@ -5,7 +5,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.flowWithLifecycle
 import fs.cty.aphrodite.R
 import fs.cty.aphrodite.core.navigation.LocalNavigator
 import fs.cty.aphrodite.core.navigation.LocalSession
@@ -26,6 +29,7 @@ fun EventDetailScreenRoute(
     eventId: Uuid,
     modifier: Modifier = Modifier,
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
     val session = LocalSession.current
     val navigator = LocalNavigator.current
 
@@ -50,24 +54,25 @@ fun EventDetailScreenRoute(
     )
     val genericError = stringResource(R.string.error_generic)
 
-    LaunchedEffect(Unit) {
-        eventDetailViewModel.navEvents.collect { event ->
-            when (event) {
-                is EventDetailNavEvent.GoBack -> navigator.goBack()
-                is EventDetailNavEvent.GoToRegistrations ->
-                    navigator.goTo(Screen.EventRegistrations(event.eventId))
+    LaunchedEffect(eventDetailViewModel.navEvents, lifecycleOwner) {
+        eventDetailViewModel.navEvents
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .collect { event ->
+                when (event) {
+                    is EventDetailNavEvent.GoBack -> navigator.goBack()
 
-                is EventDetailNavEvent.ShowSnackbar -> {
-                    val text = when (val msg = event.message) {
-                        is SnackbarMessage.APIError -> msg.raw ?: genericError
-                        else -> snackbarMessages[msg] ?: genericError
-                    }
-                    launch {
+                    is EventDetailNavEvent.GoToRegistrations ->
+                        navigator.goTo(Screen.EventRegistrations(event.eventId))
+
+                    is EventDetailNavEvent.ShowSnackbar -> {
+                        val text = when (val msg = event.message) {
+                            is SnackbarMessage.APIError -> msg.raw ?: genericError
+                            else -> snackbarMessages[msg] ?: genericError
+                        }
                         SnackbarManager.showMessage(text)
                     }
                 }
             }
-        }
     }
 
     EventDetailScreen(

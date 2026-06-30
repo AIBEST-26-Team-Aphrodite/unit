@@ -5,7 +5,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.flowWithLifecycle
 import fs.cty.aphrodite.R
 import fs.cty.aphrodite.core.navigation.LocalFABController
 import fs.cty.aphrodite.core.navigation.LocalNavigator
@@ -23,6 +26,7 @@ fun EventsScreenRoute(
     modifier: Modifier = Modifier,
     eventsViewModel: EventsViewModel = koinViewModel(),
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
     val session = LocalSession.current
     val navigator = LocalNavigator.current
     val fabController = LocalFABController.current
@@ -35,12 +39,14 @@ fun EventsScreenRoute(
     val isRefreshing by eventsViewModel.isRefreshing.collectAsStateWithLifecycle()
     val isOrganizer = session.isOrganizer
 
-    LaunchedEffect(Unit) {
-        eventsViewModel.navEvents.collect { event ->
-            when (event) {
-                is EventsNavEvent.GoToEvent -> navigator.goTo(Screen.EventDetail(event.eventId))
+    LaunchedEffect(eventsViewModel.navEvents, lifecycleOwner) {
+        eventsViewModel.navEvents
+            .flowWithLifecycle(lifecycleOwner.lifecycle, Lifecycle.State.STARTED)
+            .collect { event ->
+                when (event) {
+                    is EventsNavEvent.GoToEvent -> navigator.goTo(Screen.EventDetail(event.eventId))
+                }
             }
-        }
     }
 
     DisposableEffect(isOrganizer) {
