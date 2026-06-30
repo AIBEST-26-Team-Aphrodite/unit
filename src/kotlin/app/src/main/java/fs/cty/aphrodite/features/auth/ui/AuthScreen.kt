@@ -29,7 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,13 +42,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fs.cty.aphrodite.R
 import fs.cty.aphrodite.core.ui.elements.AphroditeAnimatedButton
 import fs.cty.aphrodite.core.ui.elements.AphroditeHeader
+import fs.cty.aphrodite.core.ui.elements.AphroditePasswordTextField
 import fs.cty.aphrodite.core.ui.elements.AphroditeTextField
 import fs.cty.aphrodite.core.ui.theme.Gold
 import fs.cty.aphrodite.core.ui.theme.Mist
@@ -97,11 +100,13 @@ fun AuthScreen(
     val passwordText = state.password.orEmpty()
     val confirmPasswordText = state.confirmPassword.orEmpty()
 
+    var passwordVisible by remember { mutableStateOf(false) }
+
     val isNameValid = nameText.isNotEmpty()
     val isEmailValid = android.util.Patterns.EMAIL_ADDRESS.matcher(emailText).matches()
     val shouldShowEmailError = emailText.isNotEmpty() && !isEmailValid
 
-    val minLength = 10
+    val minLength = 8
     val hasMinLength = passwordText.length >= minLength
     val hasUppercase = passwordText.any { it.isUpperCase() }
     val hasLowercase = passwordText.any { it.isLowerCase() }
@@ -213,8 +218,8 @@ fun AuthScreen(
                     } else null
                 )
 
-                // password field
-                AphroditeTextField(
+                    // password field
+                AphroditePasswordTextField(
                     value = passwordText,
                     onValueChange = onPasswordChanged,
                     label = stringResource(R.string.password),
@@ -228,7 +233,13 @@ fun AuthScreen(
                         onNext = { confirmPasswordFocus.requestFocus() },
                         onDone = { if (!isRegister) onSubmit() }
                     ),
-                    visualTransformation = PasswordVisualTransformation()
+                    passwordVisible = passwordVisible,
+                    visibilityPainter = painterResource(
+                        if (passwordVisible) R.drawable.ic_round_preview_off
+                        else R.drawable.ic_round_preview
+                    ),
+                    visibilityDescription = if (passwordVisible) "Hide password" else "Show password",
+                    onToggleVisibility = { passwordVisible = !passwordVisible }
                 )
 
                 // password requirements (this and the next are register-only)
@@ -258,7 +269,7 @@ fun AuthScreen(
                     enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
                     exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top)
                 ) {
-                    AphroditeTextField(
+                    AphroditePasswordTextField(
                         value = confirmPasswordText,
                         onValueChange = onConfirmPasswordChanged,
                         label = stringResource(R.string.confirm_password),
@@ -272,7 +283,13 @@ fun AuthScreen(
                         keyboardActions = KeyboardActions(
                             onDone = { if (isFormValid) onSubmit() }
                         ),
-                        visualTransformation = PasswordVisualTransformation(),
+                        passwordVisible = passwordVisible,
+                        visibilityPainter = painterResource(
+                            if (passwordVisible) R.drawable.ic_round_preview_off
+                            else R.drawable.ic_round_preview
+                        ),
+                        visibilityDescription = if (passwordVisible) "Hide password" else "Show password",
+                        onToggleVisibility = { passwordVisible = !passwordVisible },
                         supportingText = if (confirmPasswordText.isNotEmpty() && !isConfirmPasswordValid) {
                             { Text(stringResource(R.string.passwords_do_not_match)) }
                         } else null

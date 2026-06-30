@@ -2,5 +2,6 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">voyager-a1600.lan</domain>
         <domain includeSubdomains="true">10.78.109.121</domain>
+        <domain includeSubdomains="true">10.46.70.109</domain>
     </domain-config>
 </network-security-config>

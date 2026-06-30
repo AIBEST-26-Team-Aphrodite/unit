@@ -1,6 +1,8 @@
 package fs.cty.aphrodite.core.api.services
 
+import fs.cty.aphrodite.core.api.models.AuthErrorResponse
 import fs.cty.aphrodite.core.api.models.AuthResponse
+import fs.cty.aphrodite.core.api.models.AuthSuccessResponse
 import fs.cty.aphrodite.core.api.models.LoginRequest
 import fs.cty.aphrodite.core.api.models.RegisterRequest
 import fs.cty.aphrodite.core.api.storage.TokenRepository
@@ -40,13 +42,16 @@ class AuthService(
         }
 
         val authResponse = if (response.status == HttpStatusCode.OK) {
-            response.body<AuthResponse.Success>().also {
-                tokenRepository.updateTokens(
-                    access = it.accessToken,
-                    refresh = it.refreshToken
-                )
-            }
-        } else response.body<AuthResponse.Failure>()
+            val success = response.body<AuthSuccessResponse>()
+            tokenRepository.updateTokens(
+                access = success.accessToken,
+                refresh = success.refreshToken
+            )
+            AuthResponse.Success(accessToken = success.accessToken, refreshToken = success.refreshToken)
+        } else {
+            val errorBody = response.body<AuthErrorResponse>()
+            AuthResponse.Failure(error = errorBody.error)
+        }
         Result.success(authResponse)
     } catch (e: Exception) {
         Result.failure(e)

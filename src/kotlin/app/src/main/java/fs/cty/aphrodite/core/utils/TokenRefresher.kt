@@ -3,6 +3,7 @@ package fs.cty.aphrodite.core.utils
 import android.util.Log
 import fs.cty.aphrodite.core.api.models.RefreshRequest
 import fs.cty.aphrodite.core.api.models.RefreshResponse
+import fs.cty.aphrodite.core.api.models.RefreshSuccessResponse
 import fs.cty.aphrodite.core.api.services.AuthService
 import fs.cty.aphrodite.core.api.storage.TokenRepository
 import io.ktor.client.HttpClient
@@ -43,9 +44,9 @@ class TokenRefresherImpl(
                 setBody(RefreshRequest(refreshToken))
             }
             if (response.status.isSuccess()) {
-                val body = response.body<RefreshResponse.Success>()
+                val body = response.body<RefreshSuccessResponse>()
                 tokenRepository.updateTokens(body.accessToken, refreshToken)
-                Result.success(body)
+                Result.success(RefreshResponse.Success(body.accessToken))
             } else {
                 tokenRepository.clearTokens()
                 Result.success(RefreshResponse.Failure)
