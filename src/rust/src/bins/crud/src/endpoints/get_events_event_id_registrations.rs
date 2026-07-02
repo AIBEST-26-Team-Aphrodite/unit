@@ -61,12 +61,6 @@ pub async fn get_events_event_id_registrations(
             })
             .collect();
 
-    if registrations.is_empty() {
-        bail!(HttpError::NotFound(
-            "Event does not exist or user does not own the event!".into()
-        ));
-    }
-
     log::info!(ctx:serde = logging_ctx; "registrations me");
     Ok(Json(Res { registrations }))
 }
