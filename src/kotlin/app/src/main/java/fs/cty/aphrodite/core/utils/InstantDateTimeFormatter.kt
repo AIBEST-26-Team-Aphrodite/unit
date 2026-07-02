@@ -7,7 +7,7 @@ import kotlin.time.Instant
 
 fun Instant.formatDateTime(): String {
     val local = toLocalDateTime(TimeZone.currentSystemDefault())
-    return "%02d/%02d/%d %02d:%02d".format(
+    return "%02d/%02d/%d, %02d:%02d".format(
         local.day, local.month.number, local.year,
         local.hour, local.minute
     )
