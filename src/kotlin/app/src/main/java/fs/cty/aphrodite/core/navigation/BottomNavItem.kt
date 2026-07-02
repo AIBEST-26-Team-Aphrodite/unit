@@ -11,7 +11,7 @@ sealed class BottomNavItem(
 ) {
     data object Events : BottomNavItem(Screen.Events, R.drawable.ic_round_events, R.string.events)
     data object Registrations :
-        BottomNavItem(Screen.Registrations, R.drawable.ic_round_registrations, R.string.registrations)
+        BottomNavItem(Screen.Registrations, R.drawable.ic_round_registrations, R.string.my_registrations)
 
     data object Account : BottomNavItem(Screen.Account, R.drawable.ic_round_account, R.string.account)
 }

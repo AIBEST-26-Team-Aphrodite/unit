@@ -84,7 +84,7 @@ class EventDetailViewModel(
                                 is GetMyRegistrationsResponse.Success -> {
                                     response.registrations.filter { it.eventId == eventId }
                                 }
-                                // If the registration request failed, treat it as an empty list for the UI
+
                                 is GetMyRegistrationsResponse.Failure -> emptyList()
                             }
                         } ?: emptyList()

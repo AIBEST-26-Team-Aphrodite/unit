@@ -15,6 +15,8 @@ import fs.cty.aphrodite.core.api.models.PutEventResponse
 import fs.cty.aphrodite.core.api.models.PutUserRequest
 import fs.cty.aphrodite.core.api.models.PutUserResponse
 import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.parameter
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
@@ -37,8 +39,14 @@ class CRUDService(
     }
 
     // #region Events
-    suspend fun getEvents(): Result<GetEventsResponse> =
-        execute("$CRUD_BASE_URL/events", HttpMethod.Get)
+    suspend fun getEvents(page: Int = 1, perPage: Int = 20): Result<GetEventsResponse> =
+        execute(
+            "$CRUD_BASE_URL/events",
+            HttpMethod.Get
+        ) {
+            parameter("page", page)
+            parameter("per_page", perPage)
+        }
 
     suspend fun createEvent(request: PostEventsRequest): Result<PostEventsResponse> =
         execute("$CRUD_BASE_URL/events", HttpMethod.Post, request)
@@ -60,14 +68,43 @@ class CRUDService(
     suspend fun registerForEvent(eventId: Uuid): Result<PostRegistrationResponse> =
         execute("$CRUD_BASE_URL/events/$eventId/registrations", HttpMethod.Post)
 
-    suspend fun getEventRegistrations(eventId: Uuid): Result<GetRegistrationsResponse> =
-        execute("$CRUD_BASE_URL/events/$eventId/registrations", HttpMethod.Get)
+    suspend fun getEventRegistrations(
+        eventId: Uuid,
+        page: Int = 1,
+        perPage: Int = 20
+    ): Result<GetRegistrationsResponse> =
+        execute(
+            "$CRUD_BASE_URL/events/$eventId/registrations",
+            HttpMethod.Get
+        ) {
+            parameter("page", page)
+            parameter("per_page", perPage)
+        }
 
-    suspend fun getEventWaitlist(eventId: Uuid): Result<GetRegistrationsResponse> =
-        execute("$CRUD_BASE_URL/events/$eventId/waitlist", HttpMethod.Get)
+    suspend fun getEventWaitlist(
+        eventId: Uuid,
+        page: Int = 1,
+        perPage: Int = 20
+    ): Result<GetRegistrationsResponse> =
+        execute(
+            "$CRUD_BASE_URL/events/$eventId/waitlist",
+            HttpMethod.Get
+        ) {
+            parameter("page", page)
+            parameter("per_page", perPage)
+        }
 
-    suspend fun getMyRegistrations(): Result<GetMyRegistrationsResponse> =
-        execute("$CRUD_BASE_URL/registrations/me", HttpMethod.Get)
+    suspend fun getMyRegistrations(
+        page: Int = 1,
+        perPage: Int = 20
+    ): Result<GetMyRegistrationsResponse> =
+        execute(
+            "$CRUD_BASE_URL/registrations/me",
+            HttpMethod.Get
+        ) {
+            parameter("page", page)
+            parameter("per_page", perPage)
+        }
 
     suspend fun cancelRegistration(registrationId: Uuid): Result<DeleteRegistrationResponse> =
         execute("$CRUD_BASE_URL/registrations/$registrationId", HttpMethod.Delete)
@@ -85,7 +122,8 @@ class CRUDService(
     private suspend inline fun <reified Response : Any> execute(
         url: String,
         httpMethod: HttpMethod,
-        bodyRequest: Any? = null
+        bodyRequest: Any? = null,
+        block: HttpRequestBuilder.() -> Unit = {}
     ): Result<Response> = runCatching {
         val response = client.request(url) {
             method = httpMethod
@@ -93,6 +131,7 @@ class CRUDService(
                 contentType(ContentType.Application.Json)
                 setBody(bodyRequest)
             }
+            block()
         }
 
         val targetTypeInfo = resolveTargetType<Response>(response.status.isSuccess())

@@ -76,7 +76,6 @@ class UnitNotificationService : Service(), KoinComponent {
         }
     }
 
-    // TODO can't make events in the past
     private fun handleMessage(raw: String) = runCatching {
         json.decodeFromString<NotificationDTO>(raw)
     }.onSuccess { response ->

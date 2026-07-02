@@ -5,6 +5,7 @@ package fs.cty.aphrodite.features.events.data
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fs.cty.aphrodite.core.api.models.EventActionResponse
+import fs.cty.aphrodite.core.api.models.EventSummary
 import fs.cty.aphrodite.core.api.models.GetEventsResponse
 import fs.cty.aphrodite.core.api.models.PostEventsRequest
 import fs.cty.aphrodite.core.api.models.PostEventsResponse
@@ -30,6 +31,11 @@ sealed interface EventsNavEvent {
 class EventsViewModel(
     private val service: CRUDService
 ) : ViewModel() {
+    private val perPage = 20
+    private var currentPage = 1
+    private var hasReachedEnd = false
+    private val _events = MutableStateFlow<List<EventSummary>>(emptyList())
+
     private val _uiState = MutableStateFlow<EventsUIState>(EventsUIState.Loading)
     val uiState = _uiState.asStateFlow()
 
@@ -45,6 +51,9 @@ class EventsViewModel(
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing = _isRefreshing.asStateFlow()
 
+    private val _isLoadingMore = MutableStateFlow(false)
+    val isLoadingMore = _isLoadingMore.asStateFlow()
+
     private val _navEvents = Channel<EventsNavEvent>(Channel.BUFFERED)
     val navEvents = _navEvents.receiveAsFlow()
 
@@ -57,30 +66,64 @@ class EventsViewModel(
         }
     }
 
+    private suspend fun fetchEvents() {
+        service.getEvents(page = 1, perPage = perPage).fold(
+            onSuccess = { response ->
+                when (response) {
+                    is GetEventsResponse.Success -> {
+                        _events.value = response.events
+                        hasReachedEnd = response.events.size < perPage
+                        _uiState.value = EventsUIState.Success(response.events)
+                    }
+
+                    is GetEventsResponse.Failure -> _uiState.value =
+                        EventsUIState.Error(response.error ?: "Failed to load events")
+                }
+            },
+            onFailure = {
+                _uiState.value = EventsUIState.Error(it.message ?: "Unexpected error")
+            }
+        )
+    }
+
     fun loadEvents() {
+        currentPage = 1
+        hasReachedEnd = false
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.value = EventsUIState.Loading
-            service.getEvents().fold(
+            fetchEvents()
+        }
+    }
+
+    fun loadMore() {
+        if (hasReachedEnd || _isLoadingMore.value) return
+        viewModelScope.launch(Dispatchers.IO) {
+            _isLoadingMore.value = true
+            currentPage++
+            service.getEvents(page = currentPage, perPage = perPage).fold(
                 onSuccess = { response ->
                     when (response) {
-                        is GetEventsResponse.Success -> _uiState.value =
-                            EventsUIState.Success(response.events)
+                        is GetEventsResponse.Success -> {
+                            hasReachedEnd = response.events.size < perPage
+                            _events.value += response.events
+                            _uiState.value = EventsUIState.Success(_events.value)
+                        }
 
-                        is GetEventsResponse.Failure -> _uiState.value =
-                            EventsUIState.Error(response.error ?: "Failed to load events")
+                        is GetEventsResponse.Failure -> currentPage--
                     }
                 },
-                onFailure = {
-                    _uiState.value = EventsUIState.Error(it.message ?: "Unexpected error")
-                }
+                onFailure = { currentPage-- }
             )
+            _isLoadingMore.value = false
         }
     }
 
     fun onRefresh() {
+        currentPage = 1
+        hasReachedEnd = false
         viewModelScope.launch(Dispatchers.IO) {
             _isRefreshing.value = true
-            loadEvents()
+            fetchEvents()
             _isRefreshing.value = false
         }
     }

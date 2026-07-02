@@ -37,6 +37,7 @@ fun EventsScreenRoute(
     val createEventState by eventsViewModel.createEventState.collectAsStateWithLifecycle()
 
     val isRefreshing by eventsViewModel.isRefreshing.collectAsStateWithLifecycle()
+    val isLoadingMore by eventsViewModel.isLoadingMore.collectAsStateWithLifecycle()
     val isOrganizer = session.isOrganizer
 
     LaunchedEffect(eventsViewModel.navEvents, lifecycleOwner) {
@@ -72,6 +73,8 @@ fun EventsScreenRoute(
         formState = formState,
         createEventState = createEventState,
         isRefreshing = isRefreshing,
+        isLoadingMore = isLoadingMore,
+        onLoadMore = eventsViewModel::loadMore,
         onRefresh = eventsViewModel::onRefresh,
         onEventClick = eventsViewModel::onEventClick,
         onSheetDismiss = eventsViewModel::onSheetDismiss,

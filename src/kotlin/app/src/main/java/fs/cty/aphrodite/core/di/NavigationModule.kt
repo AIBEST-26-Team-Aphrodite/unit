@@ -4,8 +4,9 @@ import fs.cty.aphrodite.core.navigation.Screen
 import fs.cty.aphrodite.features.account.ui.AccountScreenRoute
 import fs.cty.aphrodite.features.auth.ui.AuthScreenRoute
 import fs.cty.aphrodite.features.eventdetail.ui.EventDetailScreenRoute
+import fs.cty.aphrodite.features.eventregistrations.ui.EventRegistrationsScreenRoute
 import fs.cty.aphrodite.features.events.ui.EventsScreenRoute
-import fs.cty.aphrodite.features.home.ui.HomeScreenRoute
+import fs.cty.aphrodite.features.registrations.ui.RegistrationsScreenRoute
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.dsl.module
 import org.koin.dsl.navigation3.navigation
@@ -22,7 +23,7 @@ val navigationModule = module {
     }
 
     navigation<Screen.Registrations> {
-        HomeScreenRoute()
+        RegistrationsScreenRoute()
     }
 
     navigation<Screen.Account> {
@@ -33,7 +34,7 @@ val navigationModule = module {
         EventDetailScreenRoute(entry.eventId)
     }
 
-//    navigation<Screen.EventRegistrations> { entry ->
-//        EventRegistrationsScreenRoute(entry.eventId)
-//    }
+    navigation<Screen.EventRegistrations> { entry ->
+        EventRegistrationsScreenRoute(entry.eventId)
+    }
 }

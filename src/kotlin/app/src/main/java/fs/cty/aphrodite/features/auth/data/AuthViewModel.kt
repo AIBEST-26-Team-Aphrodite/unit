@@ -6,6 +6,7 @@ import fs.cty.aphrodite.core.api.models.AuthResponse
 import fs.cty.aphrodite.core.api.models.LoginRequest
 import fs.cty.aphrodite.core.api.models.RegisterRequest
 import fs.cty.aphrodite.core.api.services.AuthService
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,7 +56,7 @@ class AuthViewModel(
         val email = currentState.email.orEmpty()
         val password = currentState.password.orEmpty()
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _authState.update { it.copy(isLoading = true, backendError = null) }
 
             val result = if (currentState.authMode == AuthMode.Login) {
@@ -67,22 +68,22 @@ class AuthViewModel(
             }
 
             result.fold(
-                onSuccess = { authResponse ->
-                    if (authResponse is AuthResponse.Failure) {
+                onSuccess = { response ->
+                    if (response is AuthResponse.Failure) {
                         _authState.update {
                             it.copy(
                                 isLoading = false,
-                                backendError = authResponse.error
+                                backendError = response.error
                             )
                         }
                     }
                 },
-                onFailure = { exception ->
-                    _authState.update {
-                        it.copy(
+                onFailure = {
+                    _authState.update { state ->
+                        state.copy(
                             isLoading = false,
-                            backendError = exception.message
-                                ?: "Unknown authentication error" // TODO: make this a string resource
+                            backendError = it.message
+                                ?: "Unknown authentication error"
                         )
                     }
                 }

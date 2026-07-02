@@ -7,7 +7,7 @@
     <string name="ws_notification_channel_description">Queuing system updates</string>
     <string name="foreground_notification_friendly_message">We\'re waiting for the magic to happen! :)</string>
     <string name="events">Events</string>
-    <string name="registrations">Registrations</string>
+    <string name="my_registrations">My registrations</string>
     <string name="account">Account</string>
     <string name="name">Username</string>
     <string name="email">Email</string>
@@ -71,7 +71,14 @@
     <string name="waitlist_count">%d on waitlist</string>
     <string name="cancel_registration">Cancel registration</string>
     <string name="waitlist_position">You are %d on the waitlist</string>
+    <string name="registered_at">Registered %s</string>
     <string name="leave_waitlist">Leave waitlist</string>
     <string name="view_registrations">View registrations</string>
     <string name="cancel_event">Cancel event</string>
+    <string name="registrations_empty">You haven\'t registered for any events yet.</string>
+    <string name="confirmed">Confirmed</string>
+    <string name="waitlisted">Waitlisted</string>
+    <string name="confirmed_empty">No confirmed registrations… yet :)</string>
+    <string name="waitlisted_empty">No one\'s on the waitlist.</string>
+    <string name="event_starts">Event starts: %s</string>
 </resources>
