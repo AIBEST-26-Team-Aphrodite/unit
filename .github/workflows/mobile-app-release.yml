@@ -16,7 +16,7 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v7
         with:
-          ref: mobile-app-networking
+          ref: mobile-app
 
       - name: Cache Gradle & Android SDK
         uses: actions/cache@v6
