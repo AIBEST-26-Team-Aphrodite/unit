@@ -6,14 +6,11 @@ import fs.cty.aphrodite.core.api.models.GetEventDetailResponse
 import fs.cty.aphrodite.core.api.models.GetEventsResponse
 import fs.cty.aphrodite.core.api.models.GetMyRegistrationsResponse
 import fs.cty.aphrodite.core.api.models.GetRegistrationsResponse
-import fs.cty.aphrodite.core.api.models.GetUserResponse
 import fs.cty.aphrodite.core.api.models.PostEventsRequest
 import fs.cty.aphrodite.core.api.models.PostEventsResponse
 import fs.cty.aphrodite.core.api.models.PostRegistrationResponse
 import fs.cty.aphrodite.core.api.models.PutEventRequest
 import fs.cty.aphrodite.core.api.models.PutEventResponse
-import fs.cty.aphrodite.core.api.models.PutUserRequest
-import fs.cty.aphrodite.core.api.models.PutUserResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.parameter
@@ -110,14 +107,6 @@ class CRUDService(
         execute("$CRUD_BASE_URL/registrations/$registrationId", HttpMethod.Delete)
     // #endregion
 
-    // #region Users
-    suspend fun getMe(): Result<GetUserResponse> =
-        execute("$CRUD_BASE_URL/users/me", HttpMethod.Get)
-
-    suspend fun updateMe(request: PutUserRequest): Result<PutUserResponse> =
-        execute("$CRUD_BASE_URL/users/me", HttpMethod.Put, request)
-    // #endregion
-
     // #region Polymorphic Core Engine
     private suspend inline fun <reified Response : Any> execute(
         url: String,
@@ -154,8 +143,6 @@ class CRUDService(
                 GetRegistrationsResponse::class -> typeInfo<GetRegistrationsResponse.Success>()
                 GetMyRegistrationsResponse::class -> typeInfo<GetMyRegistrationsResponse.Success>()
                 DeleteRegistrationResponse::class -> typeInfo<DeleteRegistrationResponse.Success>()
-                GetUserResponse::class -> typeInfo<GetUserResponse.Success>()
-                PutUserResponse::class -> typeInfo<PutUserResponse.Success>()
                 else -> typeInfo<T>()
             }
         } else {
@@ -169,8 +156,6 @@ class CRUDService(
                 GetRegistrationsResponse::class -> typeInfo<GetRegistrationsResponse.Failure>()
                 GetMyRegistrationsResponse::class -> typeInfo<GetMyRegistrationsResponse.Failure>()
                 DeleteRegistrationResponse::class -> typeInfo<DeleteRegistrationResponse.Failure>()
-                GetUserResponse::class -> typeInfo<GetUserResponse.Failure>()
-                PutUserResponse::class -> typeInfo<PutUserResponse.Failure>()
                 else -> throw IllegalArgumentException("Unsupported failure mapping path for type: ${T::class.simpleName}")
             }
         }

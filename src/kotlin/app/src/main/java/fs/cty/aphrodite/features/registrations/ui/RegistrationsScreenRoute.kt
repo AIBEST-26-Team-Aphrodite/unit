@@ -26,7 +26,6 @@ fun RegistrationsScreenRoute(
 
     val uiState by registrationsViewModel.uiState.collectAsStateWithLifecycle()
     val isRefreshing by registrationsViewModel.isRefreshing.collectAsStateWithLifecycle()
-    val isLoadingMore by registrationsViewModel.isLoadingMore.collectAsStateWithLifecycle()
 
     LaunchedEffect(registrationsViewModel.navEvents, lifecycleOwner) {
         registrationsViewModel.navEvents
@@ -41,11 +40,8 @@ fun RegistrationsScreenRoute(
     RegistrationsScreen(
         uiState = uiState,
         isRefreshing = isRefreshing,
-        isLoadingMore = isLoadingMore,
         onRegistrationClick = registrationsViewModel::onRegistrationClick,
-        onLoadMore = registrationsViewModel::loadMore,
         onRefresh = registrationsViewModel::onRefresh,
-        onRetry = registrationsViewModel::loadRegistrations,
         modifier = modifier,
     )
 }

@@ -3,7 +3,7 @@ name: Create mobile app releases
 on:
   push:
     branches:
-      - mobile-app-networking
+      - mobile-app
 
 jobs:
   build-and-release:

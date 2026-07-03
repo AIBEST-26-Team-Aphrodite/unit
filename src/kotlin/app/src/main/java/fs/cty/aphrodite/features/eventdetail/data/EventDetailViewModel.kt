@@ -7,17 +7,16 @@ import androidx.lifecycle.viewModelScope
 import fs.cty.aphrodite.core.api.models.DeleteRegistrationResponse
 import fs.cty.aphrodite.core.api.models.EventActionResponse
 import fs.cty.aphrodite.core.api.models.GetEventDetailResponse
-import fs.cty.aphrodite.core.api.models.GetMyRegistrationsResponse
 import fs.cty.aphrodite.core.api.models.PostRegistrationResponse
 import fs.cty.aphrodite.core.api.models.PutEventRequest
 import fs.cty.aphrodite.core.api.models.PutEventResponse
 import fs.cty.aphrodite.core.api.models.RegistrationStatus
 import fs.cty.aphrodite.core.api.services.CRUDService
+import fs.cty.aphrodite.core.api.services.RegistrationsRepository
 import fs.cty.aphrodite.core.utils.EventsRefreshSignal
 import fs.cty.aphrodite.core.utils.SnackbarMessage
 import fs.cty.aphrodite.features.events.data.EventFormState
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +38,7 @@ sealed interface EventDetailNavEvent {
 @KoinViewModel
 class EventDetailViewModel(
     private val service: CRUDService,
+    private val registrationsRepository: RegistrationsRepository,
     @InjectedParam private val eventId: Uuid
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<EventDetailUIState>(EventDetailUIState.Loading)
@@ -69,37 +69,24 @@ class EventDetailViewModel(
     fun loadDetail() {
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.value = EventDetailUIState.Loading
+            service.getEvent(eventId).fold(
+                onSuccess = { response ->
+                    when (response) {
+                        is GetEventDetailResponse.Success -> {
+                            _uiState.value = EventDetailUIState.Success(
+                                event = response,
+                                myRegistration = registrationsRepository.findActiveByEventId(eventId)
+                            )
+                        }
 
-            val eventDeferred = async { service.getEvent(eventId) }
-            val registrationsDeferred = async { service.getMyRegistrations() }
-
-            val eventResult = eventDeferred.await()
-            val registrationsResult = registrationsDeferred.await()
-
-            eventResult.fold(onSuccess = { eventResponse ->
-                when (eventResponse) {
-                    is GetEventDetailResponse.Success -> {
-                        val myRegistrations = registrationsResult.getOrNull()?.let { response ->
-                            when (response) {
-                                is GetMyRegistrationsResponse.Success -> {
-                                    response.registrations.filter { it.eventId == eventId }
-                                }
-
-                                is GetMyRegistrationsResponse.Failure -> emptyList()
-                            }
-                        } ?: emptyList()
-                        _uiState.value = EventDetailUIState.Success(
-                            event = eventResponse, myRegistrations = myRegistrations
-                        )
+                        is GetEventDetailResponse.Failure -> _uiState.value =
+                            EventDetailUIState.Error(response.error ?: "Failed to load event")
                     }
-
-                    is GetEventDetailResponse.Failure -> _uiState.value = EventDetailUIState.Error(
-                        eventResponse.error ?: "Failed to load event"
-                    )
+                },
+                onFailure = {
+                    _uiState.value = EventDetailUIState.Error(it.message ?: "Unexpected error")
                 }
-            }, onFailure = {
-                _uiState.value = EventDetailUIState.Error(it.message ?: "Unexpected error")
-            })
+            )
         }
     }
 
@@ -114,55 +101,53 @@ class EventDetailViewModel(
     //#region Student Actions
     fun onRegister() {
         viewModelScope.launch(Dispatchers.IO) {
-            service.registerForEvent(eventId).fold(onSuccess = { response ->
-                when (response) {
-                    is PostRegistrationResponse.Success -> {
-                        val message = when (response.status) {
-                            RegistrationStatus.Confirmed -> SnackbarMessage.RegistrationConfirmed
-                            RegistrationStatus.Waitlisted -> SnackbarMessage.RegistrationWaitlisted
-                            else -> SnackbarMessage.RegistrationCancelled
+            service.registerForEvent(eventId).fold(
+                onSuccess = { response ->
+                    when (response) {
+                        is PostRegistrationResponse.Success -> {
+                            val message = when (response.status) {
+                                RegistrationStatus.Confirmed -> SnackbarMessage.RegistrationConfirmed
+                                RegistrationStatus.Waitlisted -> SnackbarMessage.RegistrationWaitlisted
+                                else -> SnackbarMessage.RegistrationCancelled
+                            }
+                            registrationsRepository.refresh()
+                            _navEvents.send(EventDetailNavEvent.ShowSnackbar(message))
+                            loadDetail()
                         }
-                        _navEvents.send(EventDetailNavEvent.ShowSnackbar(message))
-                        loadDetail()
-                    }
-
-                    is PostRegistrationResponse.Failure -> _navEvents.send(
-                        EventDetailNavEvent.ShowSnackbar(
-                            SnackbarMessage.APIError(response.error)
+                        is PostRegistrationResponse.Failure -> _navEvents.send(
+                            EventDetailNavEvent.ShowSnackbar(SnackbarMessage.APIError(response.error))
                         )
+                    }
+                },
+                onFailure = {
+                    _navEvents.send(
+                        EventDetailNavEvent.ShowSnackbar(SnackbarMessage.APIError(it.message))
                     )
                 }
-            }, onFailure = {
-                _navEvents.send(
-                    EventDetailNavEvent.ShowSnackbar(SnackbarMessage.APIError(it.message))
-                )
-            })
+            )
         }
     }
 
     fun onCancelRegistration() {
         val state = _uiState.value as? EventDetailUIState.Success ?: return
-
-        val activeRegistration = state.myRegistrations.find { it.isActive }
-
-        val registrationId = activeRegistration?.id ?: return
+        val registrationId = state.myRegistration?.id ?: return
 
         viewModelScope.launch(Dispatchers.IO) {
             service.cancelRegistration(registrationId).fold(
                 onSuccess = { response ->
-                    val message = when (response) {
+                    when (response) {
                         is DeleteRegistrationResponse.Success -> {
-                            SnackbarMessage.RegistrationCancelled
+                            registrationsRepository.refresh()
+                            _navEvents.send(EventDetailNavEvent.ShowSnackbar(SnackbarMessage.RegistrationCancelled))
+                            loadDetail()
                         }
 
                         is DeleteRegistrationResponse.Failure -> {
-                            SnackbarMessage.APIError(response.error)
+                            _navEvents.send(
+                                EventDetailNavEvent.ShowSnackbar(SnackbarMessage.APIError(response.error))
+                            )
                         }
                     }
-                    _navEvents.send(EventDetailNavEvent.ShowSnackbar(message))
-
-                    // Refresh to update the registration list statuses
-                    loadDetail()
                 },
                 onFailure = {
                     _navEvents.send(

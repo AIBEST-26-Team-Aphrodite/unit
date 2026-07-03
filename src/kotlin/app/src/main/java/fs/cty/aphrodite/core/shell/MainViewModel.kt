@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fs.cty.aphrodite.core.api.services.AuthService
+import fs.cty.aphrodite.core.api.services.RegistrationsRepository
 import fs.cty.aphrodite.core.api.storage.TokenRepository
 import fs.cty.aphrodite.core.notifications.UnitNotificationService
 import fs.cty.aphrodite.core.utils.SessionManager
@@ -24,12 +25,16 @@ class MainViewModel(
     private val context: Application,
     sessionManager: SessionManager,
     private val tokenRepository: TokenRepository,
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val registrationsRepository: RegistrationsRepository
 ) : ViewModel() {
     val uiState: StateFlow<RootUIState> = sessionManager.sessionState
         .map { domainState ->
             when (domainState) {
-                is SessionState.Authenticated -> RootUIState.Authenticated(session = domainState)
+                is SessionState.Authenticated -> {
+                    viewModelScope.launch { registrationsRepository.refresh() }
+                    RootUIState.Authenticated(session = domainState)
+                }
                 is SessionState.Unauthenticated -> RootUIState.Unauthenticated
                 is SessionState.Initializing -> RootUIState.Initializing
             }
