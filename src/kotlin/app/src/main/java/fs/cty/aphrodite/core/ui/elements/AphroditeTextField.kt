@@ -69,7 +69,7 @@ fun AphroditeTextField(
         supportingText = supportingText,
         trailingIcon = if (isPassword) {
             {
-                IconButton(onClick = { passwordVisible != !passwordVisible }) {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
                         painter = painterResource(if (passwordVisible) R.drawable.ic_round_visibility else R.drawable.ic_round_visibility_off),
                         contentDescription = if (passwordVisible) "Hide password" else "Show password"

@@ -39,7 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -228,8 +227,7 @@ fun AuthScreen(
                         onNext = { confirmPasswordFocus.requestFocus() },
                         onDone = { if (!isRegister) onSubmit() }
                     ),
-                    isPassword = true,
-                    visualTransformation = PasswordVisualTransformation()
+                    isPassword = true
                 )
 
                 // password requirements (this and the next are register-only)
@@ -273,7 +271,6 @@ fun AuthScreen(
                         keyboardActions = KeyboardActions(
                             onDone = { if (isFormValid) onSubmit() }
                         ),
-                        visualTransformation = PasswordVisualTransformation(),
                         isPassword = true,
                         supportingText = if (confirmPasswordText.isNotEmpty() && !isConfirmPasswordValid) {
                             { Text(stringResource(R.string.passwords_do_not_match)) }
