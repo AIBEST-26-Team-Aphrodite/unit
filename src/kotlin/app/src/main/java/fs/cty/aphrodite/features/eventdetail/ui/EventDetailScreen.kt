@@ -111,7 +111,7 @@ fun EventDetailScreen(
                 val event = uiState.event
                 EventDetailContent(
                     event = event,
-                    myRegistrations = uiState.myRegistrations,
+                    myRegistration = uiState.myRegistration,
                     userId = userId,
                     isOrganizer = isOrganizer,
                     onRegister = onRegister,
@@ -166,7 +166,7 @@ fun EventDetailScreen(
 @Composable
 private fun EventDetailContent(
     event: GetEventDetailResponse.Success,
-    myRegistrations: List<MyRegistrationEntry>,
+    myRegistration: MyRegistrationEntry?,
     userId: Uuid,
     isOrganizer: Boolean,
     onRegister: () -> Unit,
@@ -278,18 +278,8 @@ private fun EventDetailContent(
 
         // Student actions
         if (!isOwnEvent && isPublished) {
-            val confirmedString = RegistrationStatus.Confirmed.name.uppercase()
-            val waitlistedString = RegistrationStatus.Waitlisted.name.uppercase()
-            val cancelledString = RegistrationStatus.Cancelled.name.uppercase()
-
-            val hasConfirmed = myRegistrations.any { it.status == confirmedString }
-            val waitlistedRegistration = myRegistrations.find { it.status == waitlistedString }
-
-            val canRegister =
-                myRegistrations.isEmpty() || myRegistrations.all { it.status == cancelledString }
-
             when {
-                canRegister -> {
+                myRegistration == null -> {
                     AphroditeAnimatedButton(
                         onClick = onRegister,
                         modifier = Modifier.fillMaxWidth(),
@@ -299,7 +289,7 @@ private fun EventDetailContent(
                     )
                 }
 
-                hasConfirmed -> {
+                myRegistration.status == RegistrationStatus.Confirmed.name.uppercase() -> {
                     AphroditeGenericActionButton(
                         onClick = onCancelRegistration,
                         modifier = Modifier.fillMaxWidth(),
@@ -307,7 +297,7 @@ private fun EventDetailContent(
                     )
                 }
 
-                waitlistedRegistration != null -> {
+                myRegistration.status == RegistrationStatus.Waitlisted.name.uppercase() -> {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
                             color = MaterialTheme.colorScheme.secondaryContainer,
@@ -317,7 +307,7 @@ private fun EventDetailContent(
                             Text(
                                 text = stringResource(
                                     R.string.waitlist_position,
-                                    waitlistedRegistration.waitlistPosition ?: 0
+                                    myRegistration.waitlistPosition ?: 0
                                 ),
                                 modifier = Modifier.padding(12.dp),
                                 style = MaterialTheme.typography.bodyMedium,

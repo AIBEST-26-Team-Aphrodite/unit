@@ -4,14 +4,15 @@ package fs.cty.aphrodite.features.registrations.data
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import fs.cty.aphrodite.core.api.models.GetMyRegistrationsResponse
-import fs.cty.aphrodite.core.api.models.MyRegistrationEntry
-import fs.cty.aphrodite.core.api.services.CRUDService
+import fs.cty.aphrodite.core.api.services.RegistrationsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.KoinViewModel
 import kotlin.uuid.ExperimentalUuidApi
@@ -23,89 +24,29 @@ sealed interface RegistrationsNavEvent {
 
 @KoinViewModel
 class RegistrationsViewModel(
-    private val service: CRUDService
+    private val repository: RegistrationsRepository
 ) : ViewModel() {
-    private val perPage = 20
-    private var currentPage = 1
-    private var hasReachedEnd = false
-    private val _registrations = MutableStateFlow<List<MyRegistrationEntry>>(emptyList())
-
-    private val _uiState = MutableStateFlow<RegistrationsUIState>(RegistrationsUIState.Loading)
-    val uiState = _uiState.asStateFlow()
+    val uiState = repository.myRegistrations
+        .map { registrations ->
+            if (registrations.isEmpty()) RegistrationsUIState.Empty
+            else RegistrationsUIState.Success(registrations)
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = RegistrationsUIState.Loading
+        )
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing = _isRefreshing.asStateFlow()
 
-    private val _isLoadingMore = MutableStateFlow(false)
-    val isLoadingMore = _isLoadingMore.asStateFlow()
-
     private val _navEvents = Channel<RegistrationsNavEvent>(Channel.BUFFERED)
     val navEvents = _navEvents.receiveAsFlow()
 
-    init {
-        loadRegistrations()
-    }
-
-    private suspend fun fetchRegistrations() {
-        service.getMyRegistrations(page = 1, perPage = perPage).fold(
-            onSuccess = { response ->
-                when (response) {
-                    is GetMyRegistrationsResponse.Success -> {
-                        _registrations.value = response.registrations
-                        hasReachedEnd = response.registrations.size < perPage
-                        _uiState.value = RegistrationsUIState.Success(response.registrations)
-                    }
-
-                    is GetMyRegistrationsResponse.Failure -> _uiState.value =
-                        RegistrationsUIState.Error(
-                            response.error ?: "Failed to load registrations"
-                        )
-                }
-            },
-            onFailure = {
-                _uiState.value = RegistrationsUIState.Error(it.message ?: "Unexpected error")
-            }
-        )
-    }
-
-    fun loadRegistrations() {
-        currentPage = 1
-        hasReachedEnd = false
-        viewModelScope.launch(Dispatchers.IO) {
-            _uiState.value = RegistrationsUIState.Loading
-            fetchRegistrations()
-        }
-    }
-
-    fun loadMore() {
-        if (hasReachedEnd || _isLoadingMore.value) return
-        viewModelScope.launch(Dispatchers.IO) {
-            _isLoadingMore.value = true
-            currentPage++
-            service.getMyRegistrations(page = currentPage, perPage = perPage).fold(
-                onSuccess = { response ->
-                    when (response) {
-                        is GetMyRegistrationsResponse.Success -> {
-                            hasReachedEnd = response.registrations.size < perPage
-                            _registrations.value += response.registrations
-                            _uiState.value = RegistrationsUIState.Success(_registrations.value)
-                        }
-
-                        is GetMyRegistrationsResponse.Failure -> currentPage--
-                    }
-                },
-                onFailure = { currentPage-- }
-            )
-            _isLoadingMore.value = false
-        }
-    }
-
     fun onRefresh() {
-        currentPage = 1
-        hasReachedEnd = false
         viewModelScope.launch(Dispatchers.IO) {
             _isRefreshing.value = true
-            fetchRegistrations()
+            repository.refresh()
             _isRefreshing.value = false
         }
     }

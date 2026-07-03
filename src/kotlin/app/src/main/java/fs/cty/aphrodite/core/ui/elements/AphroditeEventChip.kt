@@ -9,8 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fs.cty.aphrodite.core.ui.theme.SuccessGreen
 
-// TODO: ask the backend guys for proper enum status values
-
 @Composable
 fun EventStatusChip(status: String) {
     val containerColor = when (status.uppercase()) {

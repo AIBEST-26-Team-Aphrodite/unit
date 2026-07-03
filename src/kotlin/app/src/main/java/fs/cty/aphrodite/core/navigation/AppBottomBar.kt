@@ -20,7 +20,6 @@ fun AppBottomBar(
         buildList {
             add(BottomNavItem.Events)
             if (session.isStudent) add(BottomNavItem.Registrations)
-            add(BottomNavItem.Account)
         }
     }
 

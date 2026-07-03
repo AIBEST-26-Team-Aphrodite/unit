@@ -185,33 +185,3 @@ sealed class DeleteRegistrationResponse : EmptyResponse {
     data class Failure(val error: String? = null) : DeleteRegistrationResponse()
 }
 //#endregion
-
-//#region GET /users/me
-@Serializable
-sealed class GetUserResponse {
-    @Serializable
-    data class Success(
-        val id: Uuid,
-        val email: String,
-        val name: String,
-        val roles: List<String>,
-    ) : GetUserResponse()
-
-    @Serializable
-    data class Failure(val error: String? = null) : GetUserResponse()
-}
-//#endregion
-
-//#region PUT /users/me
-@Serializable
-data class PutUserRequest(@SerialName("new_name") val newName: String)
-
-@Serializable
-sealed class PutUserResponse : EmptyResponse {
-    @Serializable
-    data object Success : PutUserResponse()
-
-    @Serializable
-    data class Failure(val error: String? = null) : PutUserResponse()
-}
-//#endregion

@@ -6,6 +6,8 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -18,8 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import fs.cty.aphrodite.R
 import fs.cty.aphrodite.core.ui.theme.Mist
 import fs.cty.aphrodite.core.ui.theme.RoseDark
 import fs.cty.aphrodite.core.ui.theme.RosePrimary
@@ -32,6 +38,7 @@ fun AphroditeTextField(
     modifier: Modifier = Modifier,
     bringIntoViewRequester: BringIntoViewRequester = remember { BringIntoViewRequester() },
     focusRequester: FocusRequester = remember { FocusRequester() },
+    isPassword: Boolean = false,
     isError: Boolean = false,
     singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
@@ -41,6 +48,12 @@ fun AphroditeTextField(
     onFocusLost: (() -> Unit)? = null
 ) {
     var wasFocused by remember { mutableStateOf(false) }
+    var passwordVisible by remember { mutableStateOf(false) }
+
+    val resolvedTransformation = when {
+        isPassword && !passwordVisible -> PasswordVisualTransformation()
+        else -> visualTransformation
+    }
 
     OutlinedTextField(
         value = value,
@@ -48,10 +61,22 @@ fun AphroditeTextField(
         label = { Text(label) },
         isError = isError,
         singleLine = singleLine,
-        keyboardOptions = keyboardOptions,
+        keyboardOptions = if (isPassword) {
+            keyboardOptions.copy(keyboardType = KeyboardType.Password)
+        } else keyboardOptions,
         keyboardActions = keyboardActions,
-        visualTransformation = visualTransformation,
+        visualTransformation = resolvedTransformation,
         supportingText = supportingText,
+        trailingIcon = if (isPassword) {
+            {
+                IconButton(onClick = { passwordVisible != !passwordVisible }) {
+                    Icon(
+                        painter = painterResource(if (passwordVisible) R.drawable.ic_round_visibility else R.drawable.ic_round_visibility_off),
+                        contentDescription = if (passwordVisible) "Hide password" else "Show password"
+                    )
+                }
+            }
+        } else null,
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = RosePrimary,

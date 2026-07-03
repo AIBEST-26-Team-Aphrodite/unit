@@ -18,9 +18,6 @@ sealed interface Screen : NavKey {
     data object Registrations : Screen
 
     @Serializable
-    data object Account : Screen
-
-    @Serializable
     data class EventDetail(val eventId: Uuid) : Screen
 
     @Serializable

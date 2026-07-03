@@ -61,7 +61,7 @@ fun AphroditeHeader(modifier: Modifier = Modifier) {
             )
         )
         Text(
-            text = "SCHOOL EVENTS", // TODO: move into a string resource
+            text = stringResource(R.string.school_events_and_notifications),
             style = MaterialTheme.typography.labelSmall.copy(
                 letterSpacing = 2.sp,
                 color = Mist

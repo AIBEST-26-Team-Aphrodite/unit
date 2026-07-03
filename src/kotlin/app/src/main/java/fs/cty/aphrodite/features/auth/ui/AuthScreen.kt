@@ -228,6 +228,7 @@ fun AuthScreen(
                         onNext = { confirmPasswordFocus.requestFocus() },
                         onDone = { if (!isRegister) onSubmit() }
                     ),
+                    isPassword = true,
                     visualTransformation = PasswordVisualTransformation()
                 )
 
@@ -273,6 +274,7 @@ fun AuthScreen(
                             onDone = { if (isFormValid) onSubmit() }
                         ),
                         visualTransformation = PasswordVisualTransformation(),
+                        isPassword = true,
                         supportingText = if (confirmPasswordText.isNotEmpty() && !isConfirmPasswordValid) {
                             { Text(stringResource(R.string.passwords_do_not_match)) }
                         } else null
